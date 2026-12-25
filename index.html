@@ -1210,6 +1210,70 @@
       const acc = state.accounts.find(a => a.username === username); if (acc) acc.password = np;
       saveState(); showToast('পাসওয়ার্ড রিসেট সফল');
     }
+    function openChangeCredentialsModal() {
+      const u = state.currentUser;
+      if (!u) return showToast('দয়া করে প্রথমে লগইন করুন');
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg">ইউজার আইডি ও পাসওয়ার্ড পরিবর্তন</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">আপনার অ্যাকাউন্টের নতুন ইউজার আইডি ও পাসওয়ার্ড সেট করুন।</p>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 ml-1">ইউজার আইডি (username)</label>
+            <input id="credUsername" value="${u.username}" placeholder="নতুন ইউজার আইডি" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 ml-1">নতুন পাসওয়ার্ড (পরিবর্তন করতে চাইলে)</label>
+            <input id="credNewPass" type="password" placeholder="কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 ml-1">পাসওয়ার্ড নিশ্চিত করুন</label>
+            <input id="credConfirmPass" type="password" placeholder="নতুন পাসওয়ার্ড পুনরায় লিখুন" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="saveMyCredentials()" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">সংরক্ষণ করুন</button>
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">বাতিল</button>
+          </div>
+        </div>`);
+    }
+    function saveMyCredentials() {
+      const u = state.currentUser;
+      if (!u) return;
+      const newUsername = (document.getElementById('credUsername')?.value || '').trim();
+      const newPass = document.getElementById('credNewPass')?.value || '';
+      const confirmPass = document.getElementById('credConfirmPass')?.value || '';
+
+      if (!newUsername) return showToast('ইউজার আইডি খালি রাখা যাবে না');
+      if (/\s/.test(newUsername)) return showToast('ইউজার আইডিতে কোনো স্পেস ব্যবহার করবেন না');
+
+      const duplicate = state.accounts.find(a => a.username === newUsername && a.username !== u.username);
+      if (duplicate) return showToast('এই ইউজার আইডি ইতিমধ্যে অন্য কেউ ব্যবহার করছেন');
+
+      if (newPass || confirmPass) {
+        if (newPass.length < 4) return showToast('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে');
+        if (newPass !== confirmPass) return showToast('নতুন পাসওয়ার্ড ও কনফার্ম পাসওয়ার্ড মিলছে না');
+      }
+
+      const acc = state.accounts.find(a => a.username === u.username);
+      if (!acc) return showToast('অ্যাকাউন্ট পাওয়া যায়নি');
+
+      acc.username = newUsername;
+      if (newPass) {
+        acc.password = newPass;
+        acc.mustChangePassword = false;
+      }
+
+      state.currentUser = { ...acc };
+      logActivity(`ইউজার আইডি/পাসওয়ার্ড পরিবর্তন: ${u.displayName}`);
+      saveState();
+      closeModal();
+      render();
+      showToast('ইউজার আইডি ও পাসওয়ার্ড আপডেট হয়েছে!');
+    }
     function renderPanel() {
       const u = state.currentUser; if (!u) return '<p>লগইন করুন</p>';
       return `
@@ -1221,6 +1285,7 @@
           <div class="flex gap-2 flex-wrap">
             <button onclick="openNoticeModal()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ নতুন নোটিশ</button>
             ${u.entityId ? `<button onclick="navigate('${u.role === 'shop' ? 'shop_detail' : 'org_detail'}','${u.entityId}')" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold">আমার প্রোফাইল ম্যানেজ</button>` : ''}
+            <button onclick="openChangeCredentialsModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold"><i class="fa-solid fa-key mr-1"></i>ইউজার আইডি ও পাসওয়ার্ড পরিবর্তন</button>
           </div>
         </div>
         ${isSuperAdmin() ? `
