@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>আমার গ্রাম চৈনপুর - ডিজিটাল কমিউনিটি ও সেবা</title>
 
-  <!-- Tailwind CSS with explicit dark mode class -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -21,15 +20,10 @@
     };
   </script>
 
-  <!-- Google Fonts: Hind Siliguri & Baloo Da 2 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -50,10 +44,7 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .glass-bar {
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
+    .glass-bar { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -68,7 +59,7 @@
 </head>
 <body class="bg-[#F2F2F7] text-slate-900 dark:bg-[#0B0F14] dark:text-slate-100 min-h-screen pb-24">
 
-  <!-- Top Frosted Glass Header -->
+  <!-- Top Header -->
   <header class="sticky top-0 z-40 glass-bar bg-white/85 dark:bg-[#121820]/85 border-b border-slate-200/70 dark:border-slate-800/80 px-3 py-2.5">
     <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -102,7 +93,7 @@
     </div>
   </header>
 
-  <!-- Left Sliding Sidebar -->
+  <!-- Sidebar -->
   <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]"></div>
   <aside id="sidebarDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-white dark:bg-[#121820] border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-250 flex flex-col">
     <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -169,10 +160,10 @@
     </div>
   </aside>
 
-  <!-- Main Content Container -->
+  <!-- Main Content -->
   <main id="appMain" class="max-w-xl mx-auto px-3 pt-3 pb-8 space-y-3"></main>
 
-  <!-- Bottom 5-Icon Dock -->
+  <!-- Bottom Dock -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 glass-bar bg-white/90 dark:bg-[#121820]/90 border-t border-slate-200/80 dark:border-slate-800/80 px-2 pt-1.5 pb-2">
     <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
       <button data-nav="home" onclick="navigate('home')" class="nav-tab flex flex-col items-center py-1 rounded-xl text-emerald-600">
@@ -194,23 +185,23 @@
     </div>
   </nav>
 
-  <!-- Generic Modal Root -->
+  <!-- Modal Root -->
   <div id="modalRoot" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
     <div id="modalBox" class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#161E27] text-slate-900 dark:text-slate-100 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 animate-in"></div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 dark:bg-emerald-600 text-white text-xs font-semibold shadow-xl flex items-center gap-2 max-w-[90vw]">
     <i class="fa-solid fa-circle-check text-emerald-400 dark:text-white"></i>
     <span id="toastMsg">সম্পন্ন হয়েছে</span>
   </div>
 
-  <!-- Hidden Print Area for POS Receipt -->
+  <!-- Print Area -->
   <div id="printArea" class="hidden"></div>
 
   <script>
     // =========================================================================
-    // ১. Supabase কনফিগারেশন (আমার গ্রাম চৈনপুর)
+    // ১. Supabase কনফিগারেশন
     // =========================================================================
     const SUPABASE_URL = 'https://lmsnbqzyqdnwcknoxchw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_wddTllq2k4YqpHyHW2uD8A_Nr4DBH8w';
@@ -218,87 +209,101 @@
 
     let sb = null;
     try {
-      if (window.supabase) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
-    } catch (e) {
-      console.warn('Supabase init failed, running local cache mode:', e);
-    }
+      if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } catch (e) { console.warn('Supabase init failed:', e); }
 
-    // Safe Storage Helpers
-    function safeGet(k, fallback) {
-      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    function safeGet(k, fallback) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    function safeSessionGet(k) { try { return sessionStorage.getItem(k); } catch { return null; } }
+    function safeSessionSet(k, v) { try { sessionStorage.setItem(k, v); } catch {} }
+
+    // =========================================================================
+    // ২. পারমিশন হেল্পার (RBAC)
+    // =========================================================================
+    function isSuperAdmin() {
+      return !!(state.currentUser && state.currentUser.role === 'super_admin');
     }
-    function safeSet(k, v) {
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
-    }
-    function safeSessionGet(k) {
-      try { return sessionStorage.getItem(k); } catch { return null; }
-    }
-    function safeSessionSet(k, v) {
-      try { sessionStorage.setItem(k, v); } catch {}
+    function canManageEntity(entityId) {
+      if (!state.currentUser) return false;
+      if (state.currentUser.role === 'super_admin') return true;
+      return state.currentUser.entityId === entityId;
     }
 
     // =========================================================================
-    // ২. অ্যাপ ডেটা ও ডিফল্ট সিড (Offline-First + Supabase Sync)
+    // ৩. অ্যাপ ডেটা ও ডিফল্ট সিড
     // =========================================================================
     const DEFAULT_STATE = {
-      theme: 'auto', // 'light' | 'dark' | 'auto'
+      theme: 'auto',
       villagerName: '',
+      userAvatar: '',
       myPostIds: [],
-      currentUser: null, // { username, role, displayName, entityId, mustChangePassword }
+      currentUser: null,
       accounts: [
         { username: 'admin', password: '1234', role: 'super_admin', displayName: 'সুপার অ্যাডমিন', entityId: null, mustChangePassword: true },
         { username: 'alfalah', password: '1234', role: 'org', displayName: 'আল-ফালাহ সমবায় সমিতি', entityId: 'alfalah', mustChangePassword: true },
         { username: 'trust', password: '1234', role: 'org', displayName: 'হাজী আব্দুর রহিম ও সেলিনা বেগম ট্রাস্ট', entityId: 'trust', mustChangePassword: true },
+        { username: 'blood', password: '1234', role: 'org', displayName: 'চৈনপুর ব্লাড ডোনেশন ক্লাব', entityId: 'blood', mustChangePassword: true },
+        { username: 'school', password: '1234', role: 'org', displayName: 'চৈনপুর সরকারি প্রাথমিক বিদ্যালয়', entityId: 'school', mustChangePassword: true },
         { username: 'bitpoint', password: '1234', role: 'shop', displayName: 'বিট পয়েন্ট ডিজিটাল সার্ভিস', entityId: 'bitpoint', mustChangePassword: true },
         { username: 'rahman', password: '1234', role: 'shop', displayName: 'রহমান মুদি স্টোর', entityId: 'rahman', mustChangePassword: true }
       ],
       organizations: [
-        { id: 'alfalah', name: 'আল-ফালাহ সমবায় সমিতি', category: 'সামাজিক সংগঠন', themeColor: '#059669', logoUrl: '', phone: '01700000001', description: 'চৈনপুর গ্রামের ২৫ জন সদস্যের সঞ্চয় ও সামাজিক উন্নয়নমূলক সমবায় সমিতি।' },
-        { id: 'trust', name: 'হাজী আব্দুর রহিম ও সেলিনা বেগম ট্রাস্ট', category: 'ধর্মীয় প্রতিষ্ঠান', themeColor: '#0d9488', logoUrl: '', phone: '01700000002', description: 'মাদ্রাসা, মসজিদ ও জনকল্যাণমূলক দাতব্য প্রতিষ্ঠান, চৈনপুর।' },
-        { id: 'blood', name: 'চৈনপুর ব্লাড ডোনেশন ক্লাব', category: 'রক্তদান গ্রুপ', themeColor: '#e11d48', logoUrl: '', phone: '01700000003', description: 'জরুরি রক্তের প্রয়োজনে ২৪ ঘণ্টা স্বেচ্ছাসেবী রক্তদাতা সংগঠন।' },
-        { id: 'school', name: 'চৈনপুর সরকারি প্রাথমিক বিদ্যালয়', category: 'শিক্ষা প্রতিষ্ঠান', themeColor: '#4f46e5', logoUrl: '', phone: '01700000004', description: 'গ্রামের প্রাথমিক শিক্ষা বিস্তারে নিবেদিত ঐতিহ্যবাহী শিক্ষাপ্রতিষ্ঠান।' }
+        {
+          id: 'alfalah', name: 'আল-ফালাহ সমবায় সমিতি', category: 'সামাজিক সংগঠন', themeColor: '#059669', logoUrl: '', phone: '01700000001',
+          description: 'চৈনপুর গ্রামের ২৫ জন সদস্যের সঞ্চয় ও সামাজিক উন্নয়নমূলক সমবায় সমিতি।',
+          members: [
+            { id: 'mem1', name: 'মোঃ ফারুক', role: 'পরিচালক', phone: '01700000001', photoUrl: '' }
+          ],
+          programs: [
+            { id: 'prg1', title: 'বার্ষিক সাধারণ সভা ও হিসাব বিবরণী', date: '২০২৬-১২-৩০', details: 'সকল সদস্যের উপস্থিতিতে বার্ষিক হিসাব পর্যালোচনা।', photoUrl: '' }
+          ]
+        },
+        {
+          id: 'trust', name: 'হাজী আব্দুর রহিম ও সেলিনা বেগম ট্রাস্ট', category: 'ধর্মীয় প্রতিষ্ঠান', themeColor: '#0d9488', logoUrl: '', phone: '01700000002',
+          description: 'মাদ্রাসা, মসজিদ ও জনকল্যাণমূলক দাতব্য প্রতিষ্ঠান, চৈনপুর।',
+          members: [], programs: []
+        },
+        {
+          id: 'blood', name: 'চৈনপুর ব্লাড ডোনেশন ক্লাব', category: 'রক্তদান গ্রুপ', themeColor: '#e11d48', logoUrl: '', phone: '01700000003',
+          description: 'জরুরি রক্তের প্রয়োজনে ২৪ ঘণ্টা স্বেচ্ছাসেবী রক্তদাতা সংগঠন।',
+          members: [], programs: []
+        },
+        {
+          id: 'school', name: 'চৈনপুর সরকারি প্রাথমিক বিদ্যালয়', category: 'শিক্ষা প্রতিষ্ঠান', themeColor: '#4f46e5', logoUrl: '', phone: '01700000004',
+          description: 'গ্রামের প্রাথমিক শিক্ষা বিস্তারে নিবেদিত ঐতিহ্যবাহী শিক্ষাপ্রতিষ্ঠান।',
+          members: [
+            { id: 't1', name: 'মোঃ আব্দুর রাজ্জাক', role: 'প্রধান শিক্ষক', phone: '01700000004', photoUrl: '' }
+          ],
+          programs: []
+        }
       ],
       shops: [
-        { id: 'bitpoint', name: 'বিট পয়েন্ট ডিজিটাল সার্ভিস', category: 'কম্পিউটার দোকান', ownerName: 'মোঃ ফারুক', themeColor: '#0284c7', logoUrl: '', phone: '01711111111', address: 'চৈনপুর বাজার', paymentInfo: 'বিকাশ/নগদ: 01711111111', products: [
-          { id: 'p1', name: 'ফটো প্রিন্ট (পাসপোর্ট সাইজ ৪ কপি)', price: 50, unit: 'সেট' },
-          { id: 'p2', name: 'অনলাইন জব / কলেজ আবেদন', price: 150, unit: 'আবেদন' },
-          { id: 'p3', name: 'বিমান/ট্রেন/বাস টিকিট বুকিং', price: 50, unit: 'সার্ভিস চার্জ' }
-        ]},
-        { id: 'rahman', name: 'রহমান মুদি স্টোর', category: 'মুদি দোকান', ownerName: 'আব্দুর রহমান', themeColor: '#d97706', logoUrl: '', phone: '01722222222', address: 'চৈনপুর বাজার মেইন রোড', paymentInfo: 'বিকাশ: 01722222222', products: [
-          { id: 'p4', name: 'মিনিকেট চাল', price: 72, unit: 'কেজি' },
-          { id: 'p5', name: 'সয়াবিন তেল', price: 175, unit: 'লিটার' },
-          { id: 'p6', name: 'মসুর ডাল', price: 130, unit: 'কেজি' }
-        ]},
-        { id: 'bismillah_hotel', name: 'বিসমিল্লাহ হোটেল ও রেস্টুরেন্ট', category: 'হোটেল', ownerName: 'মোঃ সালাম', themeColor: '#ea580c', logoUrl: '', phone: '01733333333', address: 'চৈনপুর বাসস্ট্যান্ড', paymentInfo: 'নগদ: 01733333333', products: [
-          { id: 'p7', name: 'ভাত ও মুরগির ঝোল', price: 120, unit: 'প্লেট' },
-          { id: 'p8', name: 'পরোটা ও ডাল-ভাজি', price: 40, unit: 'সেট' }
-        ]},
-        { id: 'cha_ghor', name: 'ভাই ভাই চায়ের দোকান', category: 'চায়ের দোকান', ownerName: 'মোঃ করিম', themeColor: '#92400e', logoUrl: '', phone: '01744444444', address: 'পূর্বপাড়া মোড়', paymentInfo: 'ক্যাশ', products: [
-          { id: 'p9', name: 'দুধ চা', price: 15, unit: 'কাপ' },
-          { id: 'p10', name: 'মাল্টি লেমন চা', price: 10, unit: 'কাপ' }
-        ]},
-        { id: 'poultry', name: 'মদিনা মুরগির দোকান', category: 'মুরগির দোকান', ownerName: 'মোঃ হানিফ', themeColor: '#dc2626', logoUrl: '', phone: '01755555555', address: 'বাজার কাঁচাবাজার', paymentInfo: 'বিকাশ: 01755555555', products: [
-          { id: 'p11', name: 'ব্রয়লার মুরগি', price: 190, unit: 'কেজি' },
-          { id: 'p12', name: 'সোনালি মুরগি', price: 320, unit: 'কেজি' }
-        ]},
-        { id: 'salon', name: 'আধুনিক জেন্টস সেলুন', category: 'সেলুন দোকান', ownerName: 'রবিউল ইসলাম', themeColor: '#7c3aed', logoUrl: '', phone: '01766666666', address: 'চৈনপুর বাজার', paymentInfo: 'ক্যাশ / বিকাশ', products: [
-          { id: 'p13', name: 'চুল কাটা', price: 80, unit: 'বার' },
-          { id: 'p14', name: 'দাড়ি শেভ / ট্রিম', price: 50, unit: 'বার' }
-        ]}
+        {
+          id: 'bitpoint', name: 'বিট পয়েন্ট ডিজিটাল সার্ভিস', category: 'কম্পিউটার দোকান', ownerName: 'মোঃ ফারুক', themeColor: '#0284c7', logoUrl: '', phone: '01711111111', address: 'চৈনপুর বাজার', paymentInfo: 'বিকাশ/নগদ: 01711111111',
+          products: [
+            { id: 'p1', name: 'ফটো প্রিন্ট (পাসপোর্ট সাইজ ৪ কপি)', price: 50, unit: 'সেট' },
+            { id: 'p2', name: 'অনলাইন জব / কলেজ আবেদন', price: 150, unit: 'আবেদন' },
+            { id: 'p3', name: 'বিমান/ট্রেন/বাস টিকিট বুকিং', price: 50, unit: 'সার্ভিস চার্জ' }
+          ]
+        },
+        {
+          id: 'rahman', name: 'রহমান মুদি স্টোর', category: 'মুদি দোকান', ownerName: 'আব্দুর রহমান', themeColor: '#d97706', logoUrl: '', phone: '01722222222', address: 'চৈনপুর বাজার মেইন রোড', paymentInfo: 'বিকাশ: 01722222222',
+          products: [
+            { id: 'p4', name: 'মিনিকেট চাল', price: 72, unit: 'কেজি' },
+            { id: 'p5', name: 'সয়াবিন তেল', price: 175, unit: 'লিটার' },
+            { id: 'p6', name: 'মসুর ডাল', price: 130, unit: 'কেজি' }
+          ]
+        }
       ],
       notices: [
-        { id: 'n1', title: 'জরুরি ফ্রি মেডিকেল ক্যাম্প ও রক্তদান কর্মসূচি', body: 'আগামীকাল সকাল ৯টা থেকে বিকাল ৪টা পর্যন্ত চৈনপুর পূর্বপাড়া জামে মসজিদ প্রাঙ্গণে ফ্রি মেডিকেল ক্যাম্প ও রক্তদান কর্মসূচি অনুষ্ঠিত হবে। সবাইকে অংশগ্রহণের অনুরোধ জানানো হচ্ছে।', authorName: 'হাজী আব্দুর রহিম ও সেলিনা বেগম ট্রাস্ট', authorRole: 'org', entityId: 'trust', isUrgent: true, createdAt: 'আজ' },
-        { id: 'n2', title: 'মাসিক সঞ্চয় জমা দেওয়ার সময়সীমা', body: 'সকল সদস্যকে মাসের ৫ তারিখের মধ্যে মাসিক সঞ্চয় জমা দেওয়ার জন্য বিশেষভাবে অনুরোধ করা যাচ্ছে।', authorName: 'আল-ফালাহ সমবায় সমিতি', authorRole: 'org', entityId: 'alfalah', isUrgent: false, createdAt: 'গতকাল' },
-        { id: 'n3', title: 'রাস্তার সংস্কার কাজ চলছে', body: 'চৈনপুর বাজার থেকে পূর্বপাড়া রাস্তার সংস্কার কাজ চলছে। চলাচলের সময় সতর্কতা অবলম্বন করুন।', authorName: 'সুপার অ্যাডমিন', authorRole: 'super_admin', entityId: null, isUrgent: false, createdAt: '২ দিন আগে' }
+        { id: 'n1', title: 'জরুরি ফ্রি মেডিকেল ক্যাম্প ও রক্তদান কর্মসূচি', body: 'আগামীকাল সকাল ৯টা থেকে বিকাল ৪টা পর্যন্ত চৈনপুর পূর্বপাড়া জামে মসজিদ প্রাঙ্গণে ফ্রি মেডিকেল ক্যাম্প ও রক্তদান কর্মসূচি অনুষ্ঠিত হবে।', authorName: 'হাজী আব্দুর রহিম ও সেলিনা বেগম ট্রাস্ট', authorRole: 'org', entityId: 'trust', isUrgent: true, createdAt: 'আজ' },
+        { id: 'n2', title: 'মাসিক সঞ্চয় জমা দেওয়ার সময়সীমা', body: 'সকল সদস্যকে মাসের ৫ তারিখের মধ্যে মাসিক সঞ্চয় জমা দেওয়ার জন্য বিশেষভাবে অনুরোধ করা যাচ্ছে।', authorName: 'আল-ফালাহ সমবায় সমিতি', authorRole: 'org', entityId: 'alfalah', isUrgent: false, createdAt: 'গতকাল' }
       ],
       posts: [
-        { id: 'post1', authorName: 'মোঃ রাকিবুল ইসলাম', content: 'আজ সকালে চৈনপুর বাজারের রাস্তাটা পরিষ্কার করার কাজ শুরু হয়েছে। সবাই মিলেমিশে কাজ করলে আমাদের গ্রাম আরও সুন্দর হবে!', imageUrl: '', locationName: 'চৈনপুর বাজার, মুরাদনগর', likes: 18, liked: false, createdAt: '১৫ মিনিট আগে', comments: [
-          { id: 'c1', authorName: 'মোঃ ফারুক', body: 'খুবই ভালো উদ্যোগ, জাযাকাল্লাহু খাইরান!', createdAt: '১০ মিনিট আগে', replies: [
-            { id: 'r1', authorName: 'মোঃ রাকিবুল ইসলাম', body: 'ধন্যবাদ ভাই, কালকেও সবাই থাকবেন।', createdAt: '৫ মিনিট আগে' }
-          ]}
-        ]}
+        {
+          id: 'post1', authorName: 'মোঃ রাকিবুল ইসলাম', authorAvatar: '', content: 'আজ সকালে চৈনপুর বাজারের রাস্তাটা পরিষ্কার করার কাজ শুরু হয়েছে। সবাই মিলেমিশে কাজ করলে আমাদের গ্রাম আরও সুন্দর হবে!', imageUrl: '', locationName: 'চৈনপুর বাজার, মুরাদনগর', likes: 18, liked: false, createdAt: '১৫ মিনিট আগে',
+          comments: [{ id: 'c1', authorName: 'মোঃ ফারুক', body: 'খুবই ভালো উদ্যোগ, জাযাকাল্লাহু খাইরান!', createdAt: '১০ মিনিট আগে', replies: [] }]
+        }
       ],
       messages: [
         { id: 'm1', threadId: 'public_village', senderName: 'মোঃ ফারুক', senderRole: 'public', receiverId: 'public_village', textBody: 'আসসালামু আলাইকুম সবাইকে! আমাদের গ্রাম চৈনপুর অ্যাপে স্বাগতম।', voiceUrl: '', audioDuration: '', isPrivateAdmin: false, createdAt: '১০:০০ AM' }
@@ -308,18 +313,17 @@
         { id: 'log1', actorUsername: 'admin', actorRole: 'super_admin', entityId: null, action: 'সিস্টেম চালু করা হয়েছে', createdAt: 'আজ' }
       ],
       donors: [
-        { name: 'মোঃ তানভীর', group: 'O+', phone: '01710000011', area: 'পূর্বপাড়া' },
-        { name: 'মোঃ সাইফুল', group: 'A+', phone: '01710000012', area: 'পশ্চিমপাড়া' },
-        { name: 'মোঃ হাসান', group: 'B+', phone: '01710000013', area: 'বাজার রোড' },
-        { name: 'মোঃ নাঈম', group: 'AB+', phone: '01710000014', area: 'উত্তরপাড়া' }
+        { name: 'মোঃ তানভীর', group: 'O+', phone: '01710000011', area: 'পূর্বপাড়া', lastDonated: '২০২৬-০৯-১৫', photoUrl: '' },
+        { name: 'মোঃ সাইফুল', group: 'A+', phone: '01710000012', area: 'পশ্চিমপাড়া', lastDonated: '২০২৬-১০-২০', photoUrl: '' },
+        { name: 'মোঃ হাসান', group: 'B+', phone: '01710000013', area: 'বাজার রোড', lastDonated: '', photoUrl: '' },
+        { name: 'মোঃ নাঈম', group: 'AB+', phone: '01710000014', area: 'উত্তরপাড়া', lastDonated: '২০২৬-০৮-০৫', photoUrl: '' }
       ],
       complaints: []
     };
 
-    let state = safeGet('chainpur_state_v3', null) || JSON.parse(JSON.stringify(DEFAULT_STATE));
-    function saveState() { safeSet('chainpur_state_v3', state); }
+    let state = safeGet('chainpur_state_v5', null) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+    function saveState() { safeSet('chainpur_state_v5', state); }
 
-    // Navigation History
     let viewStack = [{ page: 'home', param: null }];
     let currentOrgFilter = 'সকল';
     let currentShopFilter = 'সকল';
@@ -330,14 +334,9 @@
     let pendingPostLocation = '';
     let mediaRecorder = null;
     let audioChunks = [];
-    let recInterval = null;
-    let recSeconds = 0;
-    let isSimRecording = false;
     let privateNotifications = [];
 
-    // =========================================================================
-    // ৩. Supabase রিয়েল-টাইম সিঙ্ক ও হেল্পার ফাংশন
-    // =========================================================================
+    // Supabase helpers
     async function syncFromSupabase() {
       if (!sb) return;
       try {
@@ -347,33 +346,16 @@
           sb.from('messages').select('*').order('created_at', { ascending: true }).limit(100)
         ]);
         if (noticesData && noticesData.length) {
-          state.notices = noticesData.map(n => ({
-            id: n.id, title: n.title, body: n.body, authorName: n.author_name,
-            authorRole: n.author_role, entityId: n.entity_id, isUrgent: n.is_urgent,
-            createdAt: formatTime(n.created_at)
-          }));
+          state.notices = noticesData.map(n => ({ id: n.id, title: n.title, body: n.body, authorName: n.author_name, authorRole: n.author_role, entityId: n.entity_id, isUrgent: n.is_urgent, createdAt: formatTime(n.created_at) }));
         }
         if (postsData && postsData.length) {
-          state.posts = postsData.map(p => ({
-            id: p.id, authorName: p.author_name, content: p.content, imageUrl: p.image_url || '',
-            locationName: p.location_name || '', likes: p.likes_count || 0, liked: false,
-            createdAt: formatTime(p.created_at), comments: []
-          }));
+          state.posts = postsData.map(p => ({ id: p.id, authorName: p.author_name, authorAvatar: p.author_avatar || '', content: p.content, imageUrl: p.image_url || '', locationName: p.location_name || '', likes: p.likes_count || 0, liked: false, createdAt: formatTime(p.created_at), comments: [] }));
         }
         if (msgData && msgData.length) {
-          state.messages = msgData.map(m => ({
-            id: m.id, threadId: m.thread_id, senderName: m.sender_name, senderRole: m.sender_role,
-            receiverId: m.receiver_id, textBody: m.text_body || '', voiceUrl: m.voice_url || '',
-            audioDuration: m.audio_duration || '', isPrivateAdmin: !!m.is_private_admin,
-            createdAt: formatTime(m.created_at)
-          }));
+          state.messages = msgData.map(m => ({ id: m.id, threadId: m.thread_id, senderName: m.sender_name, senderRole: m.sender_role, receiverId: m.receiver_id, textBody: m.text_body || '', voiceUrl: m.voice_url || '', audioDuration: m.audio_duration || '', isPrivateAdmin: !!m.is_private_admin, createdAt: formatTime(m.created_at) }));
         }
-        saveState();
-        render();
-        subscribeRealtime();
-      } catch (e) {
-        console.warn('Supabase sync skipped:', e.message);
-      }
+        saveState(); render(); subscribeRealtime();
+      } catch (e) { console.warn('Sync skipped:', e.message); }
     }
 
     function subscribeRealtime() {
@@ -383,15 +365,9 @@
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
           const m = payload.new;
           if (!state.messages.some(x => x.id === m.id)) {
-            state.messages.push({
-              id: m.id, threadId: m.thread_id, senderName: m.sender_name, senderRole: m.sender_role,
-              receiverId: m.receiver_id, textBody: m.text_body || '', voiceUrl: m.voice_url || '',
-              audioDuration: m.audio_duration || '', isPrivateAdmin: !!m.is_private_admin,
-              createdAt: formatTime(m.created_at)
-            });
+            state.messages.push({ id: m.id, threadId: m.thread_id, senderName: m.sender_name, senderRole: m.sender_role, receiverId: m.receiver_id, textBody: m.text_body || '', voiceUrl: m.voice_url || '', audioDuration: m.audio_duration || '', isPrivateAdmin: !!m.is_private_admin, createdAt: formatTime(m.created_at) });
             saveState();
-            const cur = viewStack[viewStack.length - 1];
-            if (cur.page === 'chat') render();
+            if (viewStack[viewStack.length - 1].page === 'chat') render();
             else document.getElementById('chatUnreadDot').classList.remove('hidden');
           }
         })
@@ -404,57 +380,42 @@
       if (!sb) return null;
       const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { data, error } = await sb.storage.from(STORAGE_BUCKET).upload(fileName, fileBlob, { upsert: true });
-      if (error) { console.warn('Upload err:', error.message); return null; }
+      if (error) return null;
       const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(data.path);
       return pub.publicUrl;
     }
 
+    function readFileAsDataUrl(file) {
+      return new Promise(res => {
+        if (!file) return res('');
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = () => res('');
+        r.readAsDataURL(file);
+      });
+    }
+
     function formatTime(iso) {
       if (!iso) return 'এইমাত্র';
-      try {
-        const d = new Date(iso);
-        return d.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
-      } catch { return 'এইমাত্র'; }
+      try { return new Date(iso).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }); } catch { return 'এইমাত্র'; }
     }
 
     function logActivity(action) {
       const u = state.currentUser;
-      const entry = {
-        id: 'log_' + Date.now(),
-        actorUsername: u ? u.username : 'public',
-        actorRole: u ? u.role : 'public',
-        entityId: u ? u.entityId : null,
-        action,
-        createdAt: new Date().toLocaleString('bn-BD')
-      };
+      const entry = { id: 'log_' + Date.now(), actorUsername: u ? u.username : 'public', actorRole: u ? u.role : 'public', entityId: u ? u.entityId : null, action, createdAt: new Date().toLocaleString('bn-BD') };
       state.activityLogs.unshift(entry);
       saveState();
-      if (sb) {
-        sb.from('activity_logs').insert({
-          actor_username: entry.actorUsername,
-          actor_role: entry.actorRole,
-          entity_id: entry.entityId,
-          action: entry.action
-        }).then(() => {});
-      }
+      if (sb) sb.from('activity_logs').insert({ actor_username: entry.actorUsername, actor_role: entry.actorRole, entity_id: entry.entityId, action: entry.action }).then(() => {});
     }
 
-    // =========================================================================
-    // ৪. থিম (ডে / নাইট / অটো) ও ইউটিলিটি
-    // =========================================================================
+    // Theme & UI Utils
     function applyTheme() {
-      let isDark = false;
-      if (state.theme === 'dark') isDark = true;
-      else if (state.theme === 'auto') isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let isDark = state.theme === 'dark' || (state.theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', isDark);
       const btn = document.getElementById('themeBtn');
-      if (btn) {
-        if (state.theme === 'light') btn.innerHTML = '<i class="fa-solid fa-sun text-amber-500"></i>';
-        else if (state.theme === 'dark') btn.innerHTML = '<i class="fa-solid fa-moon text-emerald-400"></i>';
-        else btn.innerHTML = '<i class="fa-solid fa-circle-half-stroke text-teal-500"></i>';
-      }
+      if (btn) btn.innerHTML = state.theme === 'light' ? '<i class="fa-solid fa-sun text-amber-500"></i>' : state.theme === 'dark' ? '<i class="fa-solid fa-moon text-emerald-400"></i>' : '<i class="fa-solid fa-circle-half-stroke text-teal-500"></i>';
     }
-    function setTheme(t) { state.theme = t; saveState(); applyTheme(); showToast(t === 'light' ? 'ডে মোড চালু হয়েছে' : t === 'dark' ? 'নাইট মোড চালু হয়েছে' : 'অটো মোড চালু হয়েছে'); }
+    function setTheme(t) { state.theme = t; saveState(); applyTheme(); showToast('থিম আপডেট হয়েছে'); }
     function cycleTheme() { setTheme(state.theme === 'light' ? 'dark' : state.theme === 'dark' ? 'auto' : 'light'); }
 
     function showToast(msg) {
@@ -464,18 +425,11 @@
       clearTimeout(window._toastT);
       window._toastT = setTimeout(() => el.classList.add('hidden'), 2600);
     }
-
-    function openModal(html) {
-      document.getElementById('modalBox').innerHTML = html;
-      document.getElementById('modalRoot').classList.remove('hidden');
-    }
+    function openModal(html) { document.getElementById('modalBox').innerHTML = html; document.getElementById('modalRoot').classList.remove('hidden'); }
     function closeModal() { document.getElementById('modalRoot').classList.add('hidden'); }
-
     function toggleSidebar(open) {
-      const d = document.getElementById('sidebarDrawer');
-      const o = document.getElementById('sidebarOverlay');
-      if (open) { o.classList.remove('hidden'); d.classList.remove('-translate-x-full'); }
-      else { o.classList.add('hidden'); d.classList.add('-translate-x-full'); }
+      document.getElementById('sidebarOverlay').classList.toggle('hidden', !open);
+      document.getElementById('sidebarDrawer').classList.toggle('-translate-x-full', !open);
     }
     function sidebarNav(page, filter) {
       toggleSidebar(false);
@@ -483,97 +437,57 @@
       if (page === 'shops' && filter) currentShopFilter = filter;
       navigate(page);
     }
-    function sidebarOpenAccount() {
-      toggleSidebar(false);
-      if (state.currentUser) navigate('panel');
-      else openLoginModal();
-    }
-
+    function sidebarOpenAccount() { toggleSidebar(false); state.currentUser ? navigate('panel') : openLoginModal(); }
     function updateAuthUI() {
       const lbl = document.getElementById('authHeaderLabel');
       const btn = document.getElementById('authHeaderBtn');
       if (state.currentUser) {
-        lbl.textContent = state.currentUser.role === 'super_admin' ? 'অ্যাডমিন' : 'প্যানেল';
+        lbl.textContent = isSuperAdmin() ? 'সুপার অ্যাডমিন' : 'প্যানেল';
         btn.className = 'px-3 h-9 rounded-full bg-slate-900 dark:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm';
       } else {
         lbl.textContent = 'লগইন';
         btn.className = 'px-3 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm';
       }
     }
-    function handleAuthButton() {
-      if (state.currentUser) navigate('panel');
-      else openLoginModal();
-    }
+    function handleAuthButton() { state.currentUser ? navigate('panel') : openLoginModal(); }
 
-    // Navigation with Browser Back Stack
     function navigate(page, param = null, pushHistory = true) {
       const top = viewStack[viewStack.length - 1];
       if (top.page !== page || top.param !== param) {
         viewStack.push({ page, param });
-        if (pushHistory) {
-          try { history.pushState({ idx: viewStack.length - 1 }, '', '#' + page); } catch {}
-        }
+        if (pushHistory) { try { history.pushState({ idx: viewStack.length - 1 }, '', '#' + page); } catch {} }
       }
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render(); window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function goBack() {
-      if (viewStack.length > 1) {
-        viewStack.pop();
-        render();
-      } else {
-        navigate('home', null, false);
-      }
-    }
-    window.addEventListener('popstate', () => {
-      if (viewStack.length > 1) { viewStack.pop(); render(); }
-    });
+    function goBack() { viewStack.length > 1 ? (viewStack.pop(), render()) : navigate('home', null, false); }
+    window.addEventListener('popstate', () => { if (viewStack.length > 1) { viewStack.pop(); render(); } });
 
-    // =========================================================================
-    // ৫. অটো কালার এক্সট্রাকশন (লোগো আপলোড করলে)
-    // =========================================================================
     function extractDominantColor(dataUrl, callback) {
       const img = new Image();
       img.onload = () => {
-        const c = document.createElement('canvas');
-        const ctx = c.getContext('2d');
-        c.width = 48; c.height = 48;
-        ctx.drawImage(img, 0, 0, 48, 48);
+        const c = document.createElement('canvas'); const ctx = c.getContext('2d'); c.width = 48; c.height = 48; ctx.drawImage(img, 0, 0, 48, 48);
         const data = ctx.getImageData(0, 0, 48, 48).data;
         let r = 0, g = 0, b = 0, count = 0;
         for (let i = 0; i < data.length; i += 4) {
-          const a = data[i + 3];
           const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          if (a > 120 && lum > 25 && lum < 235) {
-            r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
-          }
+          if (data[i + 3] > 120 && lum > 25 && lum < 235) { r += data[i]; g += data[i + 1]; b += data[i + 2]; count++; }
         }
-        if (count > 0) {
-          const hex = '#' + [r, g, b].map(v => Math.round(v / count).toString(16).padStart(2, '0')).join('');
-          callback(hex);
-        } else callback('#059669');
+        callback(count > 0 ? '#' + [r, g, b].map(v => Math.round(v / count).toString(16).padStart(2, '0')).join('') : '#059669');
       };
       img.src = dataUrl;
     }
 
-    // =========================================================================
-    // ৬. মূল রেন্ডারার
-    // =========================================================================
+    // Main Renderer
     function render() {
       const cur = viewStack[viewStack.length - 1];
       const main = document.getElementById('appMain');
-      const backBtn = document.getElementById('backBtn');
-      const menuBtn = document.getElementById('menuBtn');
       const isHome = cur.page === 'home';
-
-      backBtn.classList.toggle('hidden', isHome);
-      menuBtn.classList.toggle('hidden', !isHome);
-
+      document.getElementById('backBtn').classList.toggle('hidden', isHome);
+      document.getElementById('menuBtn').classList.toggle('hidden', !isHome);
       document.querySelectorAll('.nav-tab').forEach(b => {
         const active = b.dataset.nav === cur.page;
         b.className = `nav-tab relative flex flex-col items-center py-1 rounded-xl ${active ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 font-medium'}`;
       });
-
       clearInterval(carouselTimer);
       if (cur.page === 'home') { main.innerHTML = renderHome(); startCarousel(); }
       else if (cur.page === 'notices') main.innerHTML = renderNotices();
@@ -602,7 +516,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${curN.isUrgent ? 'bg-rose-200 text-rose-900 dark:bg-rose-900 dark:text-rose-100' : 'bg-amber-200 text-amber-900 dark:bg-amber-900 dark:text-amber-100'}">${curN.authorName}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${curN.isUrgent ? 'bg-rose-200 text-rose-900' : 'bg-amber-200 text-amber-900'}">${curN.authorName}</span>
                 ${curN.isUrgent ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">জরুরি</span>' : ''}
               </div>
               <h3 class="font-bold text-slate-900 dark:text-white text-sm leading-snug">${curN.title}</h3>
@@ -611,101 +525,78 @@
             <i class="fa-solid fa-chevron-right text-slate-400 self-center text-xs"></i>
           </div>
           <div class="flex justify-center gap-1.5 mt-3">
-            ${notices.map((_, i) => `<span class="h-1.5 rounded-full transition-all ${i === (currentCarouselIdx % notices.length) ? 'w-5 bg-emerald-600 dark:bg-emerald-400' : 'w-1.5 bg-slate-300 dark:bg-slate-600'}"></span>`).join('')}
+            ${notices.map((_, i) => `<span class="h-1.5 rounded-full transition-all ${i === (currentCarouselIdx % notices.length) ? 'w-5 bg-emerald-600' : 'w-1.5 bg-slate-300'}"></span>`).join('')}
           </div>
         </div>`;
     }
 
     function renderHome() {
-      const noticeHtml = `<div id="noticeCarouselContainer">${renderNoticeCarouselInner()}</div>`;
-
-      const isSuperAdmin = state.currentUser && state.currentUser.role === 'super_admin';
+      const sa = isSuperAdmin();
       const myPostIds = state.myPostIds || [];
       const postsHtml = state.posts.map(p => {
         const isOwner = myPostIds.includes(p.id) || (state.villagerName && p.authorName === state.villagerName);
         const editCount = p.editCount || 0;
-        const canEdit = isSuperAdmin || (isOwner && editCount < 2);
-        const canDelete = isSuperAdmin || isOwner;
-        const editedBadge = editCount > 0 ? `<span class="text-[10px] text-slate-400">(এডিটেড ${editCount}/2)</span>` : '';
+        const canEdit = sa || (isOwner && editCount < 2);
+        const canDelete = sa || isOwner;
         return `
         <article class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3 animate-in">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm shrink-0">
-              ${(p.authorName || 'গ্রা').slice(0, 1)}
-            </div>
+            ${p.authorAvatar ? `<img src="${p.authorAvatar}" class="w-10 h-10 rounded-full object-cover shrink-0"/>` : `<div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm shrink-0">${(p.authorName || 'গ্রা').slice(0, 1)}</div>`}
             <div class="min-w-0 flex-1">
-              <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">${p.authorName}</h4>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 flex-wrap">
+              <h4 class="font-bold text-sm truncate">${p.authorName}</h4>
+              <p class="text-[11px] text-slate-500 flex items-center gap-1 flex-wrap">
                 <span>${p.createdAt}</span>
-                ${editedBadge}
-                ${p.locationName ? `<span>•</span><span class="text-emerald-600 dark:text-emerald-400 font-medium"><i class="fa-solid fa-location-dot mr-0.5"></i>${p.locationName}</span>` : ''}
+                ${editCount > 0 ? `<span class="text-[10px] text-slate-400">(এডিটেড ${editCount}/2)</span>` : ''}
+                ${p.locationName ? `<span>•</span><span class="text-emerald-600 font-medium"><i class="fa-solid fa-location-dot mr-0.5"></i>${p.locationName}</span>` : ''}
               </p>
             </div>
-            ${(canEdit || canDelete) ? `
-            <div class="flex items-center gap-1 shrink-0">
-              ${canEdit ? `<button onclick="openEditPostModal('${p.id}')" title="পোস্ট এডিট করুন" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-600 flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></button>` : ''}
-              ${canDelete ? `<button onclick="deletePost('${p.id}')" title="পোস্ট ডিলেট করুন" class="w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
+            ${(canEdit || canDelete) ? `<div class="flex items-center gap-1 shrink-0">
+              ${canEdit ? `<button onclick="openEditPostModal('${p.id}')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-xs"><i class="fa-solid fa-pen"></i></button>` : ''}
+              ${canDelete ? `<button onclick="deletePost('${p.id}')" class="w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
             </div>` : ''}
           </div>
-          <p class="text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line">${p.content}</p>
+          <p class="text-[15px] leading-relaxed whitespace-pre-line">${p.content}</p>
           ${p.imageUrl ? `<img src="${p.imageUrl}" class="w-full max-h-80 object-cover rounded-2xl border border-slate-200 dark:border-slate-800" />` : ''}
           <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <button onclick="toggleLike('${p.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 ${p.liked ? 'text-emerald-600 dark:text-emerald-400' : ''}">
-              <i class="fa-${p.liked ? 'solid' : 'regular'} fa-thumbs-up"></i><span>লাইক (${p.likes || 0})</span>
-            </button>
-            <button onclick="toggleCommentBox('${p.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
-              <i class="fa-regular fa-comment"></i><span>কমেন্ট (${(p.comments || []).length})</span>
-            </button>
-            <button onclick="sharePost('${p.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
-              <i class="fa-solid fa-share"></i><span>শেয়ার</span>
-            </button>
+            <button onclick="toggleLike('${p.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 ${p.liked ? 'text-emerald-600' : ''}"><i class="fa-${p.liked ? 'solid' : 'regular'} fa-thumbs-up"></i><span>লাইক (${p.likes || 0})</span></button>
+            <button onclick="toggleCommentBox('${p.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-regular fa-comment"></i><span>কমেন্ট (${(p.comments || []).length})</span></button>
+            <button onclick="openDirectUserChat('${(p.authorName || 'গ্রামবাসী').replace(/'/g, '')}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sky-600"><i class="fa-regular fa-paper-plane"></i><span>মেসেজ</span></button>
+            <button onclick="sharePost('${p.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-share"></i><span>শেয়ার</span></button>
           </div>
           <div id="comments_${p.id}" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-            ${(p.comments || []).map(c => `
-              <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-2.5 text-xs">
-                <div class="font-bold text-slate-900 dark:text-white">${c.authorName} <span class="font-normal text-slate-400 text-[10px]">${c.createdAt}</span></div>
-                <div class="text-slate-700 dark:text-slate-200 mt-0.5">${c.body}</div>
-                <button onclick="replyPrompt('${p.id}','${c.id}')" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-1">রিপ্লাই দিন</button>
-                ${(c.replies || []).map(r => `
-                  <div class="mt-2 ml-4 pl-2.5 border-l-2 border-emerald-500/40">
-                    <div class="font-bold text-slate-800 dark:text-slate-100">${r.authorName} <span class="font-normal text-slate-400 text-[10px]">${r.createdAt}</span></div>
-                    <div class="text-slate-600 dark:text-slate-300">${r.body}</div>
-                  </div>
-                `).join('')}
-              </div>
-            `).join('')}
+            ${(p.comments || []).map(c => `<div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-2.5 text-xs"><div class="font-bold">${c.authorName} <span class="font-normal text-slate-400 text-[10px]">${c.createdAt}</span></div><div class="mt-0.5">${c.body}</div></div>`).join('')}
             <div class="flex gap-2">
               <input id="cinput_${p.id}" type="text" placeholder="মন্তব্য লিখুন..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
               <button onclick="addComment('${p.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">পাঠান</button>
             </div>
           </div>
-        </article>
-      `; }).join('');
+        </article>`;
+      }).join('');
 
       return `
-        ${noticeHtml}
+        <div id="noticeCarouselContainer">${renderNoticeCarouselInner()}</div>
         <section class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-regular fa-pen-to-square text-emerald-600"></i>নতুন পোস্ট</h2>
+            <h2 class="font-bold flex items-center gap-2"><i class="fa-regular fa-pen-to-square text-emerald-600"></i>নতুন পোস্ট</h2>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">সবার জন্য উন্মুক্ত</span>
           </div>
-          <input id="postAuthor" type="text" value="${state.villagerName || ''}" placeholder="আপনার নাম (একবার লিখলেই সেভ থাকবে)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none text-slate-900 dark:text-white" />
-          <textarea id="postContent" rows="3" placeholder="চৈনপুর গ্রামের সবার সাথে আপনার খবর বা ছবি শেয়ার করুন..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none resize-none text-slate-900 dark:text-white"></textarea>
-          ${pendingPostImage ? `<div class="relative"><img src="${pendingPostImage}" class="w-full h-36 object-cover rounded-2xl"/><button onclick="pendingPostImage='';render();" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white text-xs"><i class="fa-solid fa-xmark"></i></button></div>` : ''}
-          ${pendingPostLocation ? `<div class="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl flex items-center justify-between"><span><i class="fa-solid fa-location-dot mr-1"></i>${pendingPostLocation}</span><button onclick="pendingPostLocation='';render();"><i class="fa-solid fa-xmark"></i></button></div>` : ''}
-          <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5">
-              <i class="fa-regular fa-image"></i><span>ছবি যুক্ত করুন</span>
-              <input type="file" accept="image/*" class="hidden" onchange="handlePostImage(this)" />
+          <div class="flex items-center gap-2.5">
+            <label class="cursor-pointer relative shrink-0">
+              ${state.userAvatar ? `<img src="${state.userAvatar}" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-500"/>` : `<div class="w-11 h-11 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 flex items-center justify-center border border-dashed border-emerald-500"><i class="fa-solid fa-camera text-sm"></i></div>`}
+              <input type="file" accept="image/*" class="hidden" onchange="handleUserAvatar(this)" />
             </label>
-            <button onclick="detectPlaceName()" class="py-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-xs font-semibold flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-crosshairs"></i><span>স্থানের নাম যোগ করুন</span>
-            </button>
+            <input id="postAuthor" type="text" value="${state.villagerName || ''}" placeholder="আপনার নাম" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           </div>
-          <button onclick="publishPost()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition">পোস্ট প্রকাশ করুন</button>
+          <textarea id="postContent" rows="3" placeholder="চৈনপুর গ্রামের সবার সাথে আপনার খবর বা ছবি শেয়ার করুন..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none resize-none"></textarea>
+          ${pendingPostImage ? `<div class="relative"><img src="${pendingPostImage}" class="w-full h-36 object-cover rounded-2xl"/><button onclick="pendingPostImage='';render();" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white text-xs"><i class="fa-solid fa-xmark"></i></button></div>` : ''}
+          ${pendingPostLocation ? `<div class="text-xs text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl flex items-center justify-between"><span><i class="fa-solid fa-location-dot mr-1"></i>${pendingPostLocation}</span><button onclick="pendingPostLocation='';render();"><i class="fa-solid fa-xmark"></i></button></div>` : ''}
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5"><i class="fa-regular fa-image"></i><span>ছবি যুক্ত করুন</span><input type="file" accept="image/*" class="hidden" onchange="handlePostImage(this)" /></label>
+            <button onclick="detectPlaceName()" class="py-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-xs font-semibold flex items-center justify-center gap-1.5"><i class="fa-solid fa-crosshairs"></i><span>স্থানের নাম যোগ করুন</span></button>
+          </div>
+          <button onclick="publishPost()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm">পোস্ট প্রকাশ করুন</button>
         </section>
-        ${postsHtml}
-      `;
+        ${postsHtml}`;
     }
 
     function startCarousel() {
@@ -713,169 +604,51 @@
         carouselTimer = setInterval(() => {
           currentCarouselIdx = (currentCarouselIdx + 1) % state.notices.length;
           if (viewStack[viewStack.length - 1].page === 'home') {
-            const container = document.getElementById('noticeCarouselContainer');
-            if (container) {
-              container.innerHTML = renderNoticeCarouselInner();
-            }
+            const c = document.getElementById('noticeCarouselContainer');
+            if (c) c.innerHTML = renderNoticeCarouselInner();
           }
         }, 3000);
       }
     }
-
     async function handlePostImage(input) {
-      const f = input.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => { pendingPostImage = reader.result; render(); };
-      reader.readAsDataURL(f);
-      const url = await uploadMediaToSupabase(f, (f.name.split('.').pop() || 'jpg'));
+      const f = input.files[0]; if (!f) return;
+      pendingPostImage = await readFileAsDataUrl(f); render();
+      const url = await uploadMediaToSupabase(f, f.name.split('.').pop() || 'jpg');
       if (url) pendingPostImage = url;
     }
-
-    function detectPlaceName() {
-      if (!navigator.geolocation) { pendingPostLocation = 'চৈনপুর, মুরাদনগর'; render(); return; }
-      showToast('অবস্থান শনাক্ত করা হচ্ছে...');
-      navigator.geolocation.getCurrentPosition(async pos => {
-        try {
-          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&accept-language=bn`);
-          const d = await r.json();
-          const a = d.address || {};
-          pendingPostLocation = a.village || a.suburb || a.town || a.county || 'চৈনপুর, মুরাদনগর';
-        } catch {
-          pendingPostLocation = 'চৈনপুর, মুরাদনগর';
-        }
-        render();
-        showToast('স্থানের নাম যুক্ত হয়েছে');
-      }, () => {
-        pendingPostLocation = 'চৈনপুর, মুরাদনগর';
-        render();
-      });
+    async function handleUserAvatar(input) {
+      const f = input.files[0]; if (!f) return;
+      state.userAvatar = await readFileAsDataUrl(f); saveState(); render(); showToast('প্রোফাইল ছবি সেভ হয়েছে!');
     }
-
+    function detectPlaceName() { pendingPostLocation = 'চৈনপুর, মুরাদনগর'; render(); showToast('স্থানের নাম যুক্ত হয়েছে'); }
     async function publishPost() {
       const author = document.getElementById('postAuthor').value.trim();
       const content = document.getElementById('postContent').value.trim();
       if (!author || !content) return showToast('দয়া করে নাম ও পোস্ট লিখুন');
       state.villagerName = author;
-      const newPost = {
-        id: 'post_' + Date.now(), authorName: author, content, imageUrl: pendingPostImage,
-        locationName: pendingPostLocation, likes: 0, liked: false, createdAt: 'এইমাত্র', comments: [], editCount: 0
-      };
-      state.posts.unshift(newPost);
-      state.myPostIds = state.myPostIds || [];
-      state.myPostIds.push(newPost.id);
-      pendingPostImage = ''; pendingPostLocation = '';
-      saveState(); render(); showToast('পোস্ট প্রকাশিত হয়েছে!');
-      if (sb) {
-        await sb.from('posts').insert({
-          author_name: newPost.authorName, content: newPost.content,
-          image_url: newPost.imageUrl, location_name: newPost.locationName, likes_count: 0
-        });
-      }
+      const newPost = { id: 'post_' + Date.now(), authorName: author, authorAvatar: state.userAvatar || '', content, imageUrl: pendingPostImage, locationName: pendingPostLocation, likes: 0, liked: false, createdAt: 'এইমাত্র', comments: [], editCount: 0 };
+      state.posts.unshift(newPost); state.myPostIds.push(newPost.id);
+      pendingPostImage = ''; pendingPostLocation = ''; saveState(); render(); showToast('পোস্ট প্রকাশিত হয়েছে!');
     }
-
-
     function openEditPostModal(id) {
-      const p = state.posts.find(x => x.id === id);
-      if (!p) return;
-      const isSuperAdmin = state.currentUser && state.currentUser.role === 'super_admin';
-      const editCount = p.editCount || 0;
-      if (!isSuperAdmin && editCount >= 2) {
-        return showToast('আপনি এই পোস্টটি সর্বোচ্চ ২ বার এডিট করেছেন');
-      }
-      const remaining = isSuperAdmin ? 'আনলিমিটেড (সুপার অ্যাডমিন)' : `বাকি আছে ${2 - editCount} বার`;
-      openModal(`
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-lg">পোস্ট এডিট করুন</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <p class="text-xs text-slate-500">এডিট সুযোগ: <span class="font-bold text-emerald-600 dark:text-emerald-400">${remaining}</span></p>
-          <textarea id="editPostContent" rows="5" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none text-slate-900 dark:text-white">${p.content}</textarea>
-          <div class="flex gap-2">
-            <button onclick="saveEditedPost('${p.id}')" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">সংরক্ষণ করুন</button>
-            <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">বাতিল</button>
-          </div>
-        </div>
-      `);
+      const p = state.posts.find(x => x.id === id); if (!p) return;
+      openModal(`<div class="space-y-3"><h3 class="font-bold text-lg">পোস্ট এডিট করুন</h3><textarea id="editPostContent" rows="5" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${p.content}</textarea><button onclick="saveEditedPost('${p.id}')" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">সংরক্ষণ</button></div>`);
     }
-
-    async function saveEditedPost(id) {
-      const p = state.posts.find(x => x.id === id);
-      if (!p) return;
-      const newContent = document.getElementById('editPostContent')?.value.trim();
-      if (!newContent) return showToast('পোস্টের লেখা খালি রাখা যাবে না');
-      const isSuperAdmin = state.currentUser && state.currentUser.role === 'super_admin';
-      if (!isSuperAdmin && (p.editCount || 0) >= 2) {
-        return showToast('সর্বোচ্চ ২ বার এডিট করা যাবে');
-      }
-      p.content = newContent;
-      p.editCount = (p.editCount || 0) + 1;
-      saveState();
-      closeModal();
-      render();
-      logActivity(`পোস্ট এডিট: ${p.authorName} (${p.editCount} বার)`);
-      showToast('পোস্ট আপডেট হয়েছে');
-      if (sb) {
-        try {
-          await sb.from('posts').update({ content: newContent }).eq('id', id);
-        } catch (e) { console.warn('Supabase update post:', e.message); }
-      }
+    function saveEditedPost(id) {
+      const p = state.posts.find(x => x.id === id); if (!p) return;
+      p.content = document.getElementById('editPostContent').value.trim() || p.content; p.editCount = (p.editCount || 0) + 1;
+      saveState(); closeModal(); render(); showToast('পোস্ট আপডেট হয়েছে');
     }
-
-    async function deletePost(id) {
-      const p = state.posts.find(x => x.id === id);
-      if (!p) return;
-      if (!confirm('আপনি কি নিশ্চিত যে এই পোস্টটি ডিলেট করতে চান?')) return;
-      state.posts = state.posts.filter(x => x.id !== id);
-      state.myPostIds = (state.myPostIds || []).filter(x => x !== id);
-      saveState();
-      render();
-      logActivity(`পোস্ট ডিলেট: ${p.authorName}`);
-      showToast('পোস্ট ডিলেট করা হয়েছে');
-      if (sb) {
-        try {
-          await sb.from('posts').delete().eq('id', id);
-        } catch (e) { console.warn('Supabase delete post:', e.message); }
-      }
-    }
-
-    function toggleLike(id) {
-      const p = state.posts.find(x => x.id === id);
-      if (!p) return;
-      p.liked = !p.liked;
-      p.likes = (p.likes || 0) + (p.liked ? 1 : -1);
-      saveState(); render();
-    }
-    function toggleCommentBox(id) {
-      document.getElementById('comments_' + id)?.classList.toggle('hidden');
-    }
+    function deletePost(id) { if (!confirm('পোস্টটি ডিলেট করতে চান?')) return; state.posts = state.posts.filter(x => x.id !== id); saveState(); render(); showToast('পোস্ট ডিলেট হয়েছে'); }
+    function toggleLike(id) { const p = state.posts.find(x => x.id === id); if (!p) return; p.liked = !p.liked; p.likes = (p.likes || 0) + (p.liked ? 1 : -1); saveState(); render(); }
+    function toggleCommentBox(id) { document.getElementById('comments_' + id)?.classList.toggle('hidden'); }
     function addComment(postId) {
-      const inp = document.getElementById('cinput_' + postId);
-      const body = inp?.value.trim();
-      if (!body) return;
-      const p = state.posts.find(x => x.id === postId);
-      if (!p) return;
-      p.comments = p.comments || [];
-      p.comments.push({ id: 'c_' + Date.now(), authorName: state.villagerName || 'গ্রামবাসী', body, createdAt: 'এইমাত্র', replies: [] });
-      saveState(); render();
-      document.getElementById('comments_' + postId)?.classList.remove('hidden');
+      const inp = document.getElementById('cinput_' + postId); const body = inp?.value.trim(); if (!body) return;
+      const p = state.posts.find(x => x.id === postId); if (!p) return;
+      p.comments = p.comments || []; p.comments.push({ id: 'c_' + Date.now(), authorName: state.villagerName || 'গ্রামবাসী', body, createdAt: 'এইমাত্র' });
+      saveState(); render(); document.getElementById('comments_' + postId)?.classList.remove('hidden');
     }
-    function replyPrompt(postId, commentId) {
-      const txt = prompt('আপনার রিপ্লাই লিখুন:');
-      if (!txt) return;
-      const p = state.posts.find(x => x.id === postId);
-      const c = p?.comments.find(x => x.id === commentId);
-      if (!c) return;
-      c.replies = c.replies || [];
-      c.replies.push({ id: 'r_' + Date.now(), authorName: state.villagerName || 'গ্রামবাসী', body: txt, createdAt: 'এইমাত্র' });
-      saveState(); render();
-      document.getElementById('comments_' + postId)?.classList.remove('hidden');
-    }
-    function sharePost(id) {
-      if (navigator.share) navigator.share({ title: 'আমার গ্রাম চৈনপুর', text: 'চৈনপুর গ্রামের পোস্ট দেখুন' }).catch(() => {});
-      else showToast('লিংক কপি হয়েছে');
-    }
+    function sharePost() { showToast('লিংক কপি হয়েছে'); }
 
     // --- Notices ---
     function renderNotices() {
@@ -886,62 +659,42 @@
           ${canCreate ? `<button onclick="openNoticeModal()" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold">+ নতুন নোটিশ</button>` : ''}
         </div>
         ${state.notices.map(n => {
-          const canEdit = state.currentUser && (state.currentUser.role === 'super_admin' || state.currentUser.entityId === n.entityId);
+          const canEdit = canManageEntity(n.entityId) || isSuperAdmin();
           return `
             <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border ${n.isUrgent ? 'border-rose-300 dark:border-rose-800' : 'border-slate-200/70 dark:border-slate-800'} space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${n.isUrgent ? 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100'}">${n.authorName}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${n.isUrgent ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">${n.authorName}</span>
                 <span class="text-[11px] text-slate-400">${n.createdAt}</span>
               </div>
-              <h3 class="font-bold text-base text-slate-900 dark:text-white">${n.title} ${n.isUrgent ? '<span class="ml-1 px-2 py-0.5 text-[10px] rounded-full bg-rose-600 text-white">জরুরি</span>' : ''}</h3>
+              <h3 class="font-bold text-base">${n.title} ${n.isUrgent ? '<span class="ml-1 px-2 py-0.5 text-[10px] rounded-full bg-rose-600 text-white">জরুরি</span>' : ''}</h3>
               <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${n.body}</p>
               ${canEdit ? `<div class="flex gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button onclick="openNoticeModal('${n.id}')" class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">এডিট</button>
                 <button onclick="deleteNotice('${n.id}')" class="px-3 py-1 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 text-xs font-semibold">ডিলিট</button>
               </div>` : ''}
-            </div>
-          `;
-        }).join('')}
-      `;
+            </div>`;
+        }).join('')}`;
     }
-
     function openNoticeDetail(id) {
-      const n = state.notices.find(x => x.id === id);
-      if (!n) return;
-      openModal(`
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${n.isUrgent ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}">${n.isUrgent ? 'জরুরি নোটিশ' : 'নোটিশ'}</span>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <h3 class="text-lg font-bold">${n.title}</h3>
-          <p class="text-xs text-slate-500">প্রকাশক: ${n.authorName} • ${n.createdAt}</p>
-          <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">${n.body}</p>
-          <button onclick="closeModal()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-semibold text-sm">বন্ধ করুন</button>
-        </div>
-      `);
+      const n = state.notices.find(x => x.id === id); if (!n) return;
+      openModal(`<div class="space-y-3"><div class="flex items-center justify-between"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${n.isUrgent ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}">${n.isUrgent ? 'জরুরি নোটিশ' : 'নোটিশ'}</span><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div><h3 class="text-lg font-bold">${n.title}</h3><p class="text-xs text-slate-500">প্রকাশক: ${n.authorName} • ${n.createdAt}</p><p class="text-sm leading-relaxed">${n.body}</p><button onclick="closeModal()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-semibold text-sm">বন্ধ করুন</button></div>`);
     }
-
-    function openNoticeModal(id = null) {
+    function openNoticeModal(id = null, forceEntityId = null) {
       const n = id ? state.notices.find(x => x.id === id) : null;
+      const eid = forceEntityId || (n ? n.entityId : (state.currentUser ? state.currentUser.entityId : null));
       openModal(`
         <h3 class="font-bold text-lg mb-3">${n ? 'নোটিশ এডিট করুন' : 'নতুন নোটিশ প্রকাশ'}</h3>
         <div class="space-y-3">
           <input id="nTitle" value="${n ? n.title : ''}" placeholder="নোটিশের শিরোনাম" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           <textarea id="nBody" rows="4" placeholder="বিস্তারিত লিখুন..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${n ? n.body : ''}</textarea>
-          <label class="flex items-center gap-2 text-sm font-medium">
-            <input id="nUrgent" type="checkbox" ${n && n.isUrgent ? 'checked' : ''} class="w-4 h-4 accent-rose-600" />
-            <span>এটি একটি জরুরি নোটিশ (সবার স্ক্রিনে অটো ভেসে উঠবে)</span>
-          </label>
+          <label class="flex items-center gap-2 text-sm font-medium"><input id="nUrgent" type="checkbox" ${n && n.isUrgent ? 'checked' : ''} class="w-4 h-4 accent-rose-600" /><span>জরুরি নোটিশ</span></label>
           <div class="flex gap-2">
-            <button onclick="saveNotice('${id || ''}')" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">সংরক্ষণ</button>
+            <button onclick="saveNotice('${id || ''}','${eid || ''}')" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">সংরক্ষণ</button>
             <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">বাতিল</button>
           </div>
-        </div>
-      `);
+        </div>`);
     }
-
-    async function saveNotice(id) {
+    function saveNotice(id, eid) {
       const title = document.getElementById('nTitle').value.trim();
       const body = document.getElementById('nBody').value.trim();
       const isUrgent = document.getElementById('nUrgent').checked;
@@ -950,30 +703,23 @@
       if (id) {
         const n = state.notices.find(x => x.id === id);
         if (n) { n.title = title; n.body = body; n.isUrgent = isUrgent; }
-        logActivity(`নোটিশ এডিট: ${title}`);
       } else {
-        const n = { id: 'n_' + Date.now(), title, body, authorName: u.displayName, authorRole: u.role, entityId: u.entityId, isUrgent, createdAt: 'এইমাত্র' };
-        state.notices.unshift(n);
-        logActivity(`নতুন নোটিশ প্রকাশ: ${title}`);
-        if (sb) {
-          await sb.from('notices').insert({ title, body, author_name: u.displayName, author_role: u.role, entity_id: u.entityId, is_urgent: isUrgent });
-        }
+        const org = eid ? state.organizations.find(x => x.id === eid) : null;
+        state.notices.unshift({ id: 'n_' + Date.now(), title, body, authorName: org ? org.name : (u ? u.displayName : 'অ্যাডমিন'), authorRole: u ? u.role : 'org', entityId: eid || null, isUrgent, createdAt: 'এইমাত্র' });
       }
       saveState(); closeModal(); render(); showToast('নোটিশ সংরক্ষিত হয়েছে');
     }
-    function deleteNotice(id) {
-      if (!confirm('নোটিশটি ডিলিট করতে চান?')) return;
-      state.notices = state.notices.filter(x => x.id !== id);
-      logActivity('একটি নোটিশ ডিলিট করা হয়েছে');
-      saveState(); render(); showToast('নোটিশ ডিলিট হয়েছে');
-    }
+    function deleteNotice(id) { if (!confirm('নোটিশটি ডিলিট করতে চান?')) return; state.notices = state.notices.filter(x => x.id !== id); saveState(); render(); showToast('নোটিশ ডিলিট হয়েছে'); }
 
     // --- Organizations ---
     function renderOrgs() {
       const cats = ['সকল', 'রক্তদান গ্রুপ', 'সামাজিক সংগঠন', 'শিক্ষা প্রতিষ্ঠান', 'ধর্মীয় প্রতিষ্ঠান'];
       const filtered = state.organizations.filter(o => currentOrgFilter === 'সকল' || o.category === currentOrgFilter);
       return `
-        <h2 class="font-bold text-lg">সংগঠন ও প্রতিষ্ঠান</h2>
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-bold text-lg">সংগঠন ও প্রতিষ্ঠান</h2>
+          ${isSuperAdmin() ? `<button onclick="openAddOrgModal()" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-sm">+ যোগ করুন</button>` : ''}
+        </div>
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           ${cats.map(c => `<button onclick="currentOrgFilter='${c}';render();" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${currentOrgFilter === c ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-[#161E27] border border-slate-200 dark:border-slate-800'}">${c}</button>`).join('')}
         </div>
@@ -986,16 +732,21 @@
                 <p class="text-xs text-slate-500">${o.category}</p>
               </div>
               <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
-            </div>
-          `).join('')}
-        </div>
-      `;
+            </div>`).join('')}
+        </div>`;
     }
 
     function renderOrgDetail(id) {
       const o = state.organizations.find(x => x.id === id);
       if (!o) return '<p>সংগঠন পাওয়া যায়নি</p>';
-      const isAdmin = state.currentUser && (state.currentUser.role === 'super_admin' || state.currentUser.entityId === o.id);
+      const sa = isSuperAdmin();
+      const canEditInternal = canManageEntity(o.id);
+      const isSchool = o.category === 'শিক্ষা প্রতিষ্ঠান';
+      const isBlood = o.category === 'রক্তদান গ্রুপ';
+      const orgNotices = state.notices.filter(n => n.entityId === o.id);
+      o.members = o.members || [];
+      o.programs = o.programs || [];
+
       return `
         <div style="background: linear-gradient(135deg, ${o.themeColor}, #0f172a)" class="rounded-3xl p-5 text-white shadow-lg space-y-3">
           <div class="flex items-center gap-3">
@@ -1010,17 +761,99 @@
             <button onclick="openDirectChat('org_${o.id}','${o.name}')" class="flex-1 py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-bold"><i class="fa-regular fa-comment-dots mr-1"></i>মেসেজ পাঠান</button>
             <a href="tel:${o.phone}" class="px-4 py-2.5 rounded-2xl bg-white/20 text-white text-xs font-bold"><i class="fa-solid fa-phone mr-1"></i>কল</a>
           </div>
-          ${isAdmin ? `<label class="inline-flex items-center gap-1.5 text-xs bg-black/25 px-3 py-1.5 rounded-xl cursor-pointer"><i class="fa-solid fa-image"></i><span>লোগো আপলোড (থিম অটো-চেঞ্জ)</span><input type="file" accept="image/*" class="hidden" onchange="uploadEntityLogo('org','${o.id}',this)"/></label>` : ''}
+          <div class="flex gap-2 flex-wrap pt-1">
+            ${canEditInternal ? `<label class="inline-flex items-center gap-1.5 text-xs bg-black/25 px-3 py-1.5 rounded-xl cursor-pointer"><i class="fa-solid fa-image"></i><span>লোগো (অটো-থিম)</span><input type="file" accept="image/*" class="hidden" onchange="uploadEntityLogo('org','${o.id}',this)"/></label>` : ''}
+            ${sa ? `
+              <button onclick="openEditOrgModal('${o.id}')" class="inline-flex items-center gap-1.5 text-xs bg-amber-400 text-slate-900 font-bold px-3 py-1.5 rounded-xl"><i class="fa-solid fa-pen"></i><span>সংগঠন এডিট</span></button>
+              <button onclick="deleteOrg('${o.id}')" class="inline-flex items-center gap-1.5 text-xs bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl"><i class="fa-solid fa-trash"></i><span>সংগঠন রিমুভ</span></button>
+            ` : ''}
+          </div>
         </div>
-      `;
+
+        ${isBlood ? `
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-bold text-sm text-rose-600"><i class="fa-solid fa-droplet mr-1"></i>রক্তদাতাদের তালিকা</h3>
+            ${canEditInternal ? `<button onclick="openDonorModal()" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-xs font-semibold">+ রক্তদাতা যোগ</button>` : ''}
+          </div>
+          ${state.donors.map((d, idx) => `
+            <div class="flex items-center justify-between gap-2 py-2 border-b last:border-0 border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                ${d.photoUrl ? `<img src="${d.photoUrl}" class="w-10 h-10 rounded-xl object-cover shrink-0"/>` : `<div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 font-extrabold flex items-center justify-center shrink-0 text-xs">${d.group}</div>`}
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${d.name} <span class="text-rose-600 text-xs">(${d.group})</span></div>
+                  <div class="text-[11px] text-slate-500 truncate">${d.area} • শেষ রক্তদান: ${d.lastDonated || 'উল্লেখ নেই'}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <a href="tel:${d.phone}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">কল</a>
+                ${canEditInternal ? `<button onclick="openDonorModal(${idx})" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs"><i class="fa-solid fa-pen"></i></button><button onclick="deleteDonor(${idx})" class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>` : ''}
+
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-bold text-sm"><i class="fa-solid fa-users mr-1 text-emerald-600"></i>${isSchool ? 'শিক্ষকদের তালিকা' : 'সদস্যদের তালিকা'}</h3>
+            ${canEditInternal ? `<button onclick="openMemberModal('${o.id}')" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-semibold">+ ${isSchool ? 'শিক্ষক' : 'সদস্য'} যোগ</button>` : ''}
+          </div>
+          ${o.members.map(m => `
+            <div class="flex items-center justify-between gap-2 py-2 border-b last:border-0 border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                ${m.photoUrl ? `<img src="${m.photoUrl}" class="w-10 h-10 rounded-full object-cover shrink-0"/>` : `<div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 text-sm">${m.name.slice(0,1)}</div>`}
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${m.name}</div>
+                  <div class="text-xs text-slate-500 truncate">${m.role} ${m.phone ? '• ' + m.phone : ''}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${m.phone ? `<a href="tel:${m.phone}" class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs"><i class="fa-solid fa-phone"></i></a>` : ''}
+                ${canEditInternal ? `<button onclick="openMemberModal('${o.id}','${m.id}')" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs"><i class="fa-solid fa-pen"></i></button><button onclick="deleteMember('${o.id}','${m.id}')" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
+              </div>
+            </div>`).join('') || `<p class="text-xs text-slate-400 text-center py-2">এখনো কোনো ${isSchool ? 'শিক্ষক' : 'সদস্য'} যোগ করা হয়নি।</p>`}
+        </div>
+
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm"><i class="fa-solid fa-calendar-check mr-1 text-indigo-600"></i>প্রোগ্রাম ও কার্যক্রম</h3>
+            ${canEditInternal ? `<button onclick="openProgramModal('${o.id}')" class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-xs font-semibold">+ প্রোগ্রাম যোগ</button>` : ''}
+          </div>
+          ${o.programs.map(pr => `
+            <div class="rounded-2xl p-3 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-bold text-sm">${pr.title}</div>
+                  <div class="text-[11px] text-slate-500">${pr.date || ''}</div>
+                </div>
+                ${canEditInternal ? `<div class="flex gap-1 shrink-0"><button onclick="openProgramModal('${o.id}','${pr.id}')" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 text-xs"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProgram('${o.id}','${pr.id}')" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button></div>` : ''}
+              </div>
+              <p class="text-xs text-slate-700 dark:text-slate-300">${pr.details}</p>
+              ${pr.photoUrl ? `<img src="${pr.photoUrl}" class="w-full max-h-48 object-cover rounded-xl"/>` : ''}
+            </div>`).join('') || '<p class="text-xs text-slate-400 text-center py-2">কোনো প্রোগ্রাম যুক্ত করা হয়নি।</p>'}
+        </div>
+
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm"><i class="fa-solid fa-bullhorn mr-1 text-amber-500"></i>নোটিশসমূহ</h3>
+            ${canEditInternal ? `<button onclick="openNoticeModal(null,'${o.id}')" class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-semibold">+ নোটিশ</button>` : ''}
+          </div>
+          ${orgNotices.map(n => `
+            <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs space-y-1">
+              <div class="flex justify-between gap-2"><b class="text-sm">${n.title}</b>${canEditInternal ? `<button onclick="deleteNotice('${n.id}')" class="text-rose-600"><i class="fa-solid fa-trash"></i></button>` : ''}</div>
+              <p class="text-slate-600 dark:text-slate-300">${n.body}</p>
+            </div>`).join('') || '<p class="text-xs text-slate-400 text-center py-2">কোনো নোটিশ নেই।</p>'}
+        </div>`;
     }
 
-    // --- Shops & Bazaar ---
+    // --- Shops ---
     function renderShops() {
       const cats = ['সকল', 'কম্পিউটার দোকান', 'মুদি দোকান', 'হোটেল', 'চায়ের দোকান', 'মুরগির দোকান', 'সেলুন দোকান'];
       const filtered = state.shops.filter(s => currentShopFilter === 'সকল' || s.category === currentShopFilter);
       return `
-        <h2 class="font-bold text-lg">ডিজিটাল বাজার ও দোকান</h2>
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-bold text-lg">ডিজিটাল বাজার ও দোকান</h2>
+          ${isSuperAdmin() ? `<button onclick="openAddShopModal()" class="px-3 py-1.5 rounded-full bg-sky-600 text-white text-xs font-semibold shadow-sm">+ যোগ করুন</button>` : ''}
+        </div>
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           ${cats.map(c => `<button onclick="currentShopFilter='${c}';render();" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${currentShopFilter === c ? 'bg-sky-600 text-white' : 'bg-white dark:bg-[#161E27] border border-slate-200 dark:border-slate-800'}">${c}</button>`).join('')}
         </div>
@@ -1033,16 +866,15 @@
                 <p class="text-xs text-slate-500">${s.category} • ${s.address}</p>
               </div>
               <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
-            </div>
-          `).join('')}
-        </div>
-      `;
+            </div>`).join('')}
+        </div>`;
     }
 
     function renderShopDetail(id) {
       const s = state.shops.find(x => x.id === id);
       if (!s) return '<p>দোকান পাওয়া যায়নি</p>';
-      const isShopAdmin = state.currentUser && (state.currentUser.role === 'super_admin' || state.currentUser.entityId === s.id);
+      const sa = isSuperAdmin();
+      const canEditProducts = canManageEntity(s.id);
       return `
         <div style="background: linear-gradient(135deg, ${s.themeColor}, #0f172a)" class="rounded-3xl p-5 text-white shadow-lg space-y-3">
           <div class="flex items-center gap-3">
@@ -1057,349 +889,351 @@
             <button onclick="openDirectChat('shop_${s.id}','${s.name}')" class="flex-1 py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-bold"><i class="fa-regular fa-comment-dots mr-1"></i>মেসেজ পাঠান</button>
             <button onclick="openPaymentModal('${s.id}')" class="flex-1 py-2.5 rounded-2xl bg-emerald-500 text-white text-xs font-bold"><i class="fa-solid fa-bag-shopping mr-1"></i>অর্ডার ও পেমেন্ট</button>
           </div>
-          ${isShopAdmin ? `<div class="flex gap-2 flex-wrap">
-            <button onclick="openPosModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-xs font-bold"><i class="fa-solid fa-receipt mr-1"></i>POS রিসিট</button>
-            <label class="inline-flex items-center gap-1.5 text-xs bg-black/25 px-3 py-1.5 rounded-xl cursor-pointer"><i class="fa-solid fa-image"></i><span>লোগো (অটো-থিম)</span><input type="file" accept="image/*" class="hidden" onchange="uploadEntityLogo('shop','${s.id}',this)"/></label>
-          </div>` : ''}
+          <div class="flex gap-2 flex-wrap pt-1">
+            ${canEditProducts ? `<button onclick="openPosModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-xs font-bold"><i class="fa-solid fa-receipt mr-1"></i>POS রিসিট</button><label class="inline-flex items-center gap-1.5 text-xs bg-black/25 px-3 py-1.5 rounded-xl cursor-pointer"><i class="fa-solid fa-image"></i><span>লোগো</span><input type="file" accept="image/*" class="hidden" onchange="uploadEntityLogo('shop','${s.id}',this)"/></label>` : ''}
+            ${sa ? `<button onclick="openEditShopModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-slate-900 text-xs font-bold"><i class="fa-solid fa-pen mr-1"></i>দোকান এডিট</button><button onclick="deleteShop('${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold"><i class="fa-solid fa-trash mr-1"></i>দোকান রিমুভ</button>` : ''}
+          </div>
         </div>
         <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-2">
-          <h3 class="font-bold text-sm mb-2">পণ্য ও সেবার তালিকা</h3>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm">পণ্য ও সেবার তালিকা</h3>
+            ${canEditProducts ? `<button onclick="openProductModal('${s.id}')" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-semibold">+ পণ্য যোগ</button>` : ''}
+          </div>
           ${(s.products || []).map(p => `
-            <div class="flex items-center justify-between py-2 border-b last:border-0 border-slate-100 dark:border-slate-800">
-              <div><div class="font-semibold text-sm">${p.name}</div><div class="text-xs text-slate-500">প্রতি ${p.unit}</div></div>
-              <div class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">৳${p.price}</div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function uploadEntityLogo(type, id, input) {
-      const f = input.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const list = type === 'org' ? state.organizations : state.shops;
-        const e = list.find(x => x.id === id);
-        if (!e) return;
-        e.logoUrl = reader.result;
-        extractDominantColor(reader.result, hex => {
-          e.themeColor = hex;
-          saveState(); render(); showToast('লোগো ও অটো-থিম আপডেট হয়েছে!');
-        });
-      };
-      reader.readAsDataURL(f);
-    }
-
-    function openPaymentModal(shopId) {
-      const s = state.shops.find(x => x.id === shopId);
-      if (!s) return;
-      openModal(`
-        <h3 class="font-bold text-lg mb-2">অর্ডার ও পেমেন্ট</h3>
-        <p class="text-xs text-slate-500 mb-3">${s.name} • ${s.paymentInfo}</p>
-        <div class="space-y-2.5">
-          <input id="ordName" value="${state.villagerName || ''}" placeholder="আপনার নাম" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
-          <input id="ordPhone" placeholder="মোবাইল নম্বর" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
-          <select id="ordMethod" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
-            <option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>ক্যাশ অন ডেলিভারি</option>
-          </select>
-          <input id="ordItem" placeholder="কী অর্ডার করতে চান (যেমন: মিনিকেট চাল ২ কেজি)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
-          <input id="ordAmt" type="number" placeholder="টাকার পরিমাণ (৳)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
-          <button onclick="submitOrder('${s.id}')" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">অর্ডার নিশ্চিত করুন</button>
-        </div>
-      `);
-    }
-    function submitOrder(shopId) {
-      const customerName = document.getElementById('ordName').value.trim();
-      const item = document.getElementById('ordItem').value.trim();
-      const total = Number(document.getElementById('ordAmt').value) || 0;
-      const paymentMethod = document.getElementById('ordMethod').value;
-      if (!customerName || !item) return showToast('তথ্য পূরণ করুন');
-      state.orders.unshift({ id: 'ORD-' + Date.now().toString().slice(-4), shopId, customerName, item, total, paymentMethod, createdAt: new Date().toLocaleString('bn-BD') });
-      saveState(); closeModal(); showToast('অর্ডার সফলভাবে পাঠানো হয়েছে!');
-    }
-
-    function openPosModal(shopId) {
-      const s = state.shops.find(x => x.id === shopId);
-      if (!s) return;
-      openModal(`
-        <h3 class="font-bold text-lg mb-2">POS বিল ও রিসিট</h3>
-        <div class="space-y-2.5">
-          <input id="posCust" placeholder="কাস্টমারের নাম" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"/>
-          <input id="posDesc" placeholder="পণ্য / সেবার বিবরণ" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"/>
-          <input id="posTotal" type="number" placeholder="মোট টাকা (৳)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"/>
-          <select id="posPay" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
-            <option>ক্যাশ</option><option>বিকাশ</option><option>নগদ</option><option>রকেট</option>
-          </select>
-          <button onclick="printPos('${s.name}')" class="w-full py-2.5 rounded-2xl bg-slate-900 dark:bg-emerald-600 text-white font-bold text-sm">রিসিট প্রিন্ট করুন</button>
-        </div>
-      `);
-    }
-    function printPos(shopName) {
-      const cust = document.getElementById('posCust').value || 'কাস্টমার';
-      const desc = document.getElementById('posDesc').value || 'পণ্য';
-      const total = document.getElementById('posTotal').value || '0';
-      const pay = document.getElementById('posPay').value;
-      document.getElementById('printArea').innerHTML = `
-        <div style="font-family:sans-serif;max-width:300px;margin:auto;text-align:center;border:1px dashed #333;padding:16px;">
-          <h2 style="margin:0;">${shopName}</h2>
-          <p style="font-size:12px;">আমার গ্রাম চৈনপুর • ডিজিটাল রিসিট</p><hr/>
-          <p style="text-align:left;font-size:13px;">কাস্টমার: ${cust}<br/>বিবরণ: ${desc}<br/>পেমেন্ট: ${pay}</p><hr/>
-          <h3>মোট: ৳${total}</h3>
-          <p style="font-size:11px;">ধন্যবাদ! আবার আসবেন।</p>
+            <div class="flex items-center justify-between gap-2 py-2 border-b last:border-0 border-slate-100 dark:border-slate-800">
+              <div class="min-w-0 flex-1"><div class="font-semibold text-sm truncate">${p.name}</div><div class="text-xs text-slate-500">প্রতি ${p.unit}</div></div>
+              <div class="font-bold text-emerald-600 dark:text-emerald-400 text-sm shrink-0">৳${p.price}</div>
+              ${canEditProducts ? `<div class="flex items-center gap-1 shrink-0"><button onclick="openProductModal('${s.id}','${p.id}')" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct('${s.id}','${p.id}')" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button></div>` : ''}
+            </div>`).join('') || '<p class="text-xs text-slate-400 text-center py-3">এখনো কোনো পণ্য যোগ করা হয়নি।</p>'}
         </div>`;
-      logActivity(`POS রিসিট প্রিন্ট: ৳${total}`);
-      closeModal();
-      window.print();
     }
 
-    // --- Chat (Text + Voice + Private Threads) ---
-    function openDirectChat(threadId, label) {
-      currentChatThread = threadId;
-      navigate('chat');
-      showToast(`${label} এর সাথে চ্যাট চালু`);
-    }
-    function renderChat() {
-      document.getElementById('chatUnreadDot').classList.add('hidden');
-      const threads = [
-        { id: 'public_village', label: 'গ্রামবাসী আড্ডা' },
-        ...state.shops.map(s => ({ id: 'shop_' + s.id, label: s.name })),
-        ...state.organizations.map(o => ({ id: 'org_' + o.id, label: o.name }))
-      ];
-      if (state.currentUser && state.currentUser.role === 'super_admin') {
-        state.organizations.forEach(o => threads.push({ id: 'priv_admin_' + o.id, label: '🔒 ' + o.name }));
-        state.shops.forEach(s => threads.push({ id: 'priv_admin_' + s.id, label: '🔒 ' + s.name }));
-      }
-      const msgs = state.messages.filter(m => m.threadId === currentChatThread);
-      return `
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          ${threads.slice(0, 8).map(t => `<button onclick="currentChatThread='${t.id}';render();" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${currentChatThread === t.id ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-[#161E27] border border-slate-200 dark:border-slate-800'}">${t.label}</button>`).join('')}
-        </div>
-        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-3 border border-slate-200/70 dark:border-slate-800 flex flex-col h-[62vh]">
-          <div class="flex-1 overflow-y-auto space-y-2.5 pr-1">
-            ${msgs.map(m => {
-              const mine = m.senderName === (state.currentUser?.displayName || state.villagerName || 'গ্রামবাসী');
-              return `
-                <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
-                  <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${mine ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'}">
-                    <div class="text-[10px] font-bold opacity-75 mb-0.5">${m.senderName} • ${m.createdAt}</div>
-                    ${m.voiceUrl ? `<audio controls src="${m.voiceUrl}" class="h-8 w-48 mt-1"></audio>` : `<div>${m.textBody}</div>`}
-                  </div>
-                </div>
-              `;
-            }).join('') || '<p class="text-center text-xs text-slate-400 mt-10">এখনো কোনো মেসেজ নেই। প্রথম মেসেজ পাঠান!</p>'}
-          </div>
-          <div class="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-            <button id="recBtn" onclick="toggleVoiceRecord()" class="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-microphone"></i></button>
-            <input id="chatInput" type="text" placeholder="মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')sendChat()" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
-            <button onclick="sendChat()" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-paper-plane text-sm"></i></button>
-          </div>
-        </div>
-      `;
-    }
-
-    async function sendChat(voiceUrl = '', audioDuration = '') {
-      const inp = document.getElementById('chatInput');
-      const textBody = voiceUrl ? '' : (inp ? inp.value.trim() : '');
-      if (!textBody && !voiceUrl) return;
-      const senderName = state.currentUser ? state.currentUser.displayName : (state.villagerName || 'গ্রামবাসী');
-      const msg = {
-        id: 'm_' + Date.now(), threadId: currentChatThread, senderName,
-        senderRole: state.currentUser ? state.currentUser.role : 'public',
-        receiverId: currentChatThread, textBody, voiceUrl, audioDuration,
-        isPrivateAdmin: currentChatThread.startsWith('priv_'), createdAt: 'এইমাত্র'
-      };
-      state.messages.push(msg);
-      if (inp) inp.value = '';
-      saveState(); render();
-      if (sb) {
-        await sb.from('messages').insert({
-          thread_id: msg.threadId, sender_name: msg.senderName, sender_role: msg.senderRole,
-          receiver_id: msg.receiverId, text_body: msg.textBody, voice_url: msg.voiceUrl,
-          audio_duration: msg.audioDuration, is_private_admin: msg.isPrivateAdmin
-        });
-      }
-    }
-
-    async function toggleVoiceRecord() {
-      const btn = document.getElementById('recBtn');
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-        btn.className = 'w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 flex items-center justify-center shrink-0';
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        mediaRecorder = new MediaRecorder(stream);
-        audioChunks = [];
-        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-        mediaRecorder.onstop = async () => {
-          const blob = new Blob(audioChunks, { type: 'audio/webm' });
-          let url = URL.createObjectURL(blob);
-          const remote = await uploadMediaToSupabase(blob, 'webm');
-          if (remote) url = remote;
-          sendChat(url, 'ভয়েস মেসেজ');
-          stream.getTracks().forEach(t => t.stop());
-        };
-        mediaRecorder.start();
-        btn.className = 'w-10 h-10 rounded-full bg-rose-600 text-white animate-pulse flex items-center justify-center shrink-0';
-        showToast('রেকর্ডিং চলছে... আবার চাপলে সেন্ড হবে');
-      } catch {
-        showToast('মাইক্রোফোন অনুমতি পাওয়া যায়নি');
-      }
-    }
-
-    // --- Services / Prayer / Complaint ---
+    // --- Services & Blood Donors ---
     function renderServices() {
+      const canEditDonors = isSuperAdmin() || canManageEntity('blood');
       return `
-        <h2 class="font-bold text-lg">জরুরি সেবা ও রক্তদাতা</h2>
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-lg">জরুরি সেবা ও রক্তদাতা</h2>
+          ${canEditDonors ? `<button onclick="openDonorModal()" class="px-3 py-1.5 rounded-full bg-rose-600 text-white text-xs font-semibold">+ রক্তদাতা যোগ</button>` : ''}
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <a href="tel:999" class="bg-rose-600 text-white rounded-2xl p-3 text-center font-bold text-sm"><i class="fa-solid fa-phone mr-1"></i>জরুরি ৯৯৯</a>
           <a href="tel:16163" class="bg-amber-500 text-white rounded-2xl p-3 text-center font-bold text-sm"><i class="fa-solid fa-fire-extinguisher mr-1"></i>ফায়ার সার্ভিস</a>
         </div>
         <div class="space-y-2 mt-2">
-          ${state.donors.map(d => `
-            <div class="bg-white dark:bg-[#161E27] rounded-2xl p-3 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 font-extrabold flex items-center justify-center">${d.group}</div>
-                <div><div class="font-bold text-sm">${d.name}</div><div class="text-xs text-slate-500">${d.area}</div></div>
+          ${state.donors.map((d, idx) => `
+            <div class="bg-white dark:bg-[#161E27] rounded-2xl p-3 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                ${d.photoUrl ? `<img src="${d.photoUrl}" class="w-11 h-11 rounded-xl object-cover shrink-0"/>` : `<div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 font-extrabold flex items-center justify-center shrink-0">${d.group}</div>`}
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${d.name} <span class="text-rose-600 text-xs">(${d.group})</span></div>
+                  <div class="text-xs text-slate-500 truncate">${d.area} • শেষ রক্তদান: ${d.lastDonated || 'উল্লেখ নেই'}</div>
+                </div>
               </div>
-              <a href="tel:${d.phone}" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">কল</a>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-    function renderPrayer() {
-      const times = [['ফজর','৫:১০ AM'],['যোহর','১২:০৫ PM'],['আসর','৩:৫৫ PM'],['মাগরিব','৫:২০ PM'],['এশা','৬:৪৫ PM']];
-      return `<h2 class="font-bold text-lg">নামাজের সময়সূচি (চৈনপুর)</h2>
-        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
-          ${times.map(([n,t]) => `<div class="py-3 flex justify-between font-semibold text-sm"><span>${n}</span><span class="text-emerald-600 dark:text-emerald-400">${t}</span></div>`).join('')}
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="tel:${d.phone}" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">কল</a>
+                ${canEditDonors ? `<button onclick="openDonorModal(${idx})" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"><i class="fa-solid fa-pen"></i></button><button onclick="deleteDonor(${idx})" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
+              </div>
+            </div>`).join('')}
         </div>`;
-    }
-    function renderComplaint() {
-      return `<h2 class="font-bold text-lg">অভিযোগ ও পরামর্শ বক্স</h2>
-        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
-          <textarea id="compTxt" rows="4" placeholder="রাস্তাঘাট, বিদ্যুৎ বা যেকোনো সমস্যা লিখুন..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
-          <button onclick="submitComplaint()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm">অভিযোগ পাঠান</button>
-        </div>`;
-    }
-    function submitComplaint() {
-      const t = document.getElementById('compTxt').value.trim();
-      if (!t) return showToast('অভিযোগ লিখুন');
-      state.complaints.unshift({ id: Date.now(), body: t, createdAt: new Date().toLocaleString('bn-BD') });
-      saveState(); document.getElementById('compTxt').value = ''; showToast('অ্যাডমিনের কাছে অভিযোগ পাঠানো হয়েছে');
     }
 
-    // --- Auth & Admin Panel (Zero Public Demo Credentials) ---
+    // --- Super Admin Only CRUD Modals ---
+    function openAddOrgModal() {
+      if (!isSuperAdmin()) return showToast('শুধুমাত্র সুপার অ্যাডমিন এটি করতে পারবেন');
+      openModal(`<div class="space-y-3"><div class="flex justify-between"><h3 class="font-bold text-lg">নতুন সংগঠন যোগ</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div><input id="newOrgName" placeholder="সংগঠনের নাম" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><select id="newOrgCat" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"><option>সামাজিক সংগঠন</option><option>রক্তদান গ্রুপ</option><option>শিক্ষা প্রতিষ্ঠান</option><option>ধর্মীয় প্রতিষ্ঠান</option></select><input id="newOrgPhone" placeholder="মোবাইল নম্বর" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><textarea id="newOrgDesc" rows="3" placeholder="বিবরণ..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea><button onclick="saveNewOrg()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">যুক্ত করুন</button></div>`);
+    }
+    function saveNewOrg() {
+      const name = document.getElementById('newOrgName')?.value.trim(); if (!name) return showToast('নাম লিখুন');
+      state.organizations.unshift({ id: 'org_' + Date.now(), name, category: document.getElementById('newOrgCat').value, themeColor: '#059669', logoUrl: '', phone: document.getElementById('newOrgPhone').value.trim(), description: document.getElementById('newOrgDesc').value.trim(), members: [], programs: [] });
+      saveState(); closeModal(); render(); logActivity(`সংগঠন যুক্ত: ${name}`); showToast('সংগঠন যুক্ত হয়েছে!');
+    }
+    function openEditOrgModal(id) {
+      if (!isSuperAdmin()) return showToast('শুধুমাত্র সুপার অ্যাডমিন এটি করতে পারবেন');
+      const o = state.organizations.find(x => x.id === id); if (!o) return;
+      openModal(`<div class="space-y-3"><div class="flex justify-between"><h3 class="font-bold text-lg">সংগঠন এডিট</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div><input id="editOrgName" value="${o.name}" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><select id="editOrgCat" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${['সামাজিক সংগঠন','রক্তদান গ্রুপ','শিক্ষা প্রতিষ্ঠান','ধর্মীয় প্রতিষ্ঠান'].map(c => `<option ${o.category===c?'selected':''}>${c}</option>`).join('')}</select><input id="editOrgPhone" value="${o.phone||''}" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><textarea id="editOrgDesc" rows="3" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${o.description||''}</textarea><button onclick="saveEditedOrg('${o.id}')" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">আপডেট করুন</button></div>`);
+    }
+    function saveEditedOrg(id) {
+      const o = state.organizations.find(x => x.id === id); if (!o) return;
+      o.name = document.getElementById('editOrgName').value.trim() || o.name; o.category = document.getElementById('editOrgCat').value; o.phone = document.getElementById('editOrgPhone').value.trim(); o.description = document.getElementById('editOrgDesc').value.trim();
+      saveState(); closeModal(); render(); showToast('সংগঠন আপডেট হয়েছে!');
+    }
+    function deleteOrg(id) {
+      if (!isSuperAdmin()) return showToast('শুধুমাত্র সুপার অ্যাডমিন এটি করতে পারবেন');
+      if (!confirm('সংগঠনটি রিমুভ করতে চান?')) return;
+      state.organizations = state.organizations.filter(x => x.id !== id); saveState(); navigate('orgs'); showToast('রিমুভ হয়েছে');
+    }
+
+    function openAddShopModal() {
+      if (!isSuperAdmin()) return showToast('শুধুমাত্র সুপার অ্যাডমিন এটি করতে পারবেন');
+      openModal(`<div class="space-y-3"><div class="flex justify-between"><h3 class="font-bold text-lg">নতুন দোকান যোগ</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div><input id="newShopName" placeholder="দোকানের নাম" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><select id="newShopCat" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"><option>কম্পিউটার দোকান</option><option>মুদি দোকান</option><option>হোটেল</option><option>চায়ের দোকান</option><option>মুরগির দোকান</option><option>সেলুন দোকান</option></select><input id="newShopOwner" placeholder="মালিকের নাম" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><input id="newShopPhone" placeholder="মোবাইল নম্বর" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><input id="newShopAddr" placeholder="ঠিকানা" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><button onclick="saveNewShop()" class="w-full py-2.5 rounded-2xl bg-sky-600 text-white font-bold text-sm">যুক্ত করুন</button></div>`);
+    }
+    function saveNewShop() {
+      const name = document.getElementById('newShopName')?.value.trim(); if (!name) return showToast('নাম লিখুন');
+      const phone = document.getElementById('newShopPhone').value.trim();
+      state.shops.unshift({ id: 'shop_' + Date.now(), name, category: document.getElementById('newShopCat').value, ownerName: document.getElementById('newShopOwner').value.trim() || 'মালিক', themeColor: '#0284c7', logoUrl: '', phone, address: document.getElementById('newShopAddr').value.trim() || 'চৈনপুর বাজার', paymentInfo: phone ? 'বিকাশ/নগদ: ' + phone : 'ক্যাশ', products: [] });
+      saveState(); closeModal(); render(); showToast('দোকান যুক্ত হয়েছে!');
+    }
+    function openEditShopModal(id) {
+      if (!isSuperAdmin()) return showToast('শুধুমাত্র সুপার অ্যাডমিন এটি করতে পারবেন');
+      const s = state.shops.find(x => x.id === id); if (!s) return;
+      openModal(`<div class="space-y-3"><div class="flex justify-between"><h3 class="font-bold text-lg">দোকান এডিট</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div><input id="editShopName" value="${s.name}" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><select id="editShopCat" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${['কম্পিউটার দোকান','মুদি দোকান','হোটেল','চায়ের দোকান','মুরগির দোকান','সেলুন দোকান'].map(c => `<option ${s.category===c?'selected':''}>${c}</option>`).join('')}</select><input id="editShopOwner" value="${s.ownerName||''}" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><input id="editShopPhone" value="${s.phone||''}" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><input id="editShopAddr" value="${s.address||''}" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><button onclick="saveEditedShop('${s.id}')" class="w-full py-2.5 rounded-2xl bg-sky-600 text-white font-bold text-sm">আপডেট করুন</button></div>`);
+    }
+    function saveEditedShop(id) {
+      const s = state.shops.find(x => x.id === id); if (!s) return;
+      s.name = document.getElementById('editShopName').value.trim() || s.name; s.category = document.getElementById('editShopCat').value; s.ownerName = document.getElementById('editShopOwner').value.trim(); s.phone = document.getElementById('editShopPhone').value.trim(); s.address = document.getElementById('editShopAddr').value.trim();
+      saveState(); closeModal(); render(); showToast('দোকান আপডেট হয়েছে!');
+    }
+    function deleteShop(id) {
+      if (!isSuperAdmin()) return showToast('শুধুমাত্র সুপার অ্যাডমিন এটি করতে পারবেন');
+      if (!confirm('দোকানটি রিমুভ করতে চান?')) return;
+      state.shops = state.shops.filter(x => x.id !== id); saveState(); navigate('shops'); showToast('রিমুভ হয়েছে');
+    }
+
+    // --- Internal CRUD Modals ---
+    function openProductModal(shopId, prodId = null) {
+      if (!canManageEntity(shopId)) return showToast('আপনার এই দোকানের অনুমতি নেই');
+      const s = state.shops.find(x => x.id === shopId); if (!s) return;
+      const p = prodId ? (s.products || []).find(x => x.id === prodId) : null;
+      openModal(`<div class="space-y-3"><div class="flex justify-between"><h3 class="font-bold text-lg">${p ? 'পণ্য এডিট' : 'নতুন পণ্য যোগ'}</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div><input id="prodName" value="${p ? p.name : ''}" placeholder="পণ্যের নাম" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><input id="prodPrice" type="number" value="${p ? p.price : ''}" placeholder="দাম (৳)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><input id="prodUnit" value="${p ? p.unit : ''}" placeholder="একক (কেজি / পিস / সেট)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><button onclick="saveProduct('${shopId}','${prodId||''}')" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">সংরক্ষণ</button></div>`);
+    }
+    function saveProduct(shopId, prodId) {
+      const s = state.shops.find(x => x.id === shopId); if (!s) return;
+      const name = document.getElementById('prodName').value.trim(); if (!name) return showToast('নাম লিখুন');
+      s.products = s.products || [];
+      const price = Number(document.getElementById('prodPrice').value) || 0;
+      const unit = document.getElementById('prodUnit').value.trim() || 'পিস';
+      if (prodId) { const p = s.products.find(x => x.id === prodId); if (p) { p.name = name; p.price = price; p.unit = unit; } }
+      else s.products.push({ id: 'p_' + Date.now(), name, price, unit });
+      saveState(); closeModal(); render(); showToast('পণ্য সংরক্ষিত!');
+    }
+    function deleteProduct(shopId, prodId) {
+      if (!canManageEntity(shopId)) return;
+      if (!confirm('পণ্যটি রিমুভ করতে চান?')) return;
+      const s = state.shops.find(x => x.id === shopId); if (!s) return;
+      s.products = (s.products || []).filter(x => x.id !== prodId); saveState(); render(); showToast('রিমুভ হয়েছে');
+    }
+
+    function openDonorModal(idx = null) {
+      if (!isSuperAdmin() && !canManageEntity('blood')) return showToast('অনুমতি নেই');
+      const d = idx !== null ? state.donors[idx] : null;
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex justify-between"><h3 class="font-bold text-lg">${d ? 'রক্তদাতা এডিট' : 'নতুন রক্তদাতা যোগ'}</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div>
+          <input id="donorName" value="${d ? d.name : ''}" placeholder="ব্যক্তির নাম" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <select id="donorGroup" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${['A+','A-','B+','B-','O+','O-','AB+','AB-'].map(g => `<option ${d && d.group===g?'selected':''}>${g}</option>`).join('')}</select>
+          <input id="donorPhone" value="${d ? d.phone : ''}" placeholder="মোবাইল নম্বর" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <input id="donorArea" value="${d ? d.area : ''}" placeholder="এলাকা / পাড়া" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <div><label class="text-xs text-slate-500 ml-1">সর্বশেষ কবে রক্ত দিলো (তারিখ)</label><input id="donorLastDate" type="date" value="${d && d.lastDonated ? d.lastDonated : ''}" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/></div>
+          <div><label class="text-xs text-slate-500 ml-1">ছবি (ঐচ্ছিক)</label><input id="donorPhoto" type="file" accept="image/*" class="w-full text-xs mt-1"/></div>
+          <button onclick="saveDonor(${idx === null ? 'null' : idx})" class="w-full py-2.5 rounded-2xl bg-rose-600 text-white font-bold text-sm">সংরক্ষণ</button>
+        </div>`);
+    }
+    async function saveDonor(idx) {
+      const name = document.getElementById('donorName').value.trim();
+      const phone = document.getElementById('donorPhone').value.trim();
+      if (!name || !phone) return showToast('নাম ও মোবাইল নম্বর দিন');
+      const file = document.getElementById('donorPhoto')?.files[0];
+      const existingPhoto = idx !== null && state.donors[idx] ? (state.donors[idx].photoUrl || '') : '';
+      const photoUrl = file ? await readFileAsDataUrl(file) : existingPhoto;
+      const obj = { name, group: document.getElementById('donorGroup').value, phone, area: document.getElementById('donorArea').value.trim() || 'চৈনপুর', lastDonated: document.getElementById('donorLastDate').value, photoUrl };
+      if (idx !== null && state.donors[idx]) state.donors[idx] = obj;
+      else state.donors.unshift(obj);
+      saveState(); closeModal(); render(); showToast('রক্তদাতা সংরক্ষিত!');
+    }
+    function deleteDonor(idx) {
+      if (!isSuperAdmin() && !canManageEntity('blood')) return;
+      if (!confirm('রিমুভ করতে চান?')) return;
+      state.donors.splice(idx, 1); saveState(); render(); showToast('রিমুভ হয়েছে');
+    }
+
+    function openMemberModal(orgId, memId = null) {
+      if (!canManageEntity(orgId)) return showToast('অনুমতি নেই');
+      const o = state.organizations.find(x => x.id === orgId); if (!o) return;
+      const m = memId ? (o.members || []).find(x => x.id === memId) : null;
+      const lbl = o.category === 'শিক্ষা প্রতিষ্ঠান' ? 'শিক্ষক' : 'সদস্য';
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex justify-between"><h3 class="font-bold text-lg">${m ? lbl + ' এডিট' : 'নতুন ' + lbl + ' যোগ'}</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div>
+          <input id="memName" value="${m ? m.name : ''}" placeholder="নাম" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <input id="memRole" value="${m ? m.role : ''}" placeholder="পদবি (যেমন: প্রধান শিক্ষক / সভাপতি)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <input id="memPhone" value="${m ? (m.phone||'') : ''}" placeholder="মোবাইল নম্বর" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <div><label class="text-xs text-slate-500 ml-1">ছবি (ঐচ্ছিক)</label><input id="memPhoto" type="file" accept="image/*" class="w-full text-xs mt-1"/></div>
+          <button onclick="saveMember('${orgId}','${memId||''}')" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">সংরক্ষণ</button>
+        </div>`);
+    }
+    async function saveMember(orgId, memId) {
+      const o = state.organizations.find(x => x.id === orgId); if (!o) return;
+      const name = document.getElementById('memName').value.trim(); if (!name) return showToast('নাম লিখুন');
+      o.members = o.members || [];
+      const existing = memId ? o.members.find(x => x.id === memId) : null;
+      const file = document.getElementById('memPhoto')?.files[0];
+      const photoUrl = file ? await readFileAsDataUrl(file) : (existing ? existing.photoUrl || '' : '');
+      const role = document.getElementById('memRole').value.trim() || 'সদস্য';
+      const phone = document.getElementById('memPhone').value.trim();
+      if (existing) { existing.name = name; existing.role = role; existing.phone = phone; existing.photoUrl = photoUrl; }
+      else o.members.push({ id: 'mem_' + Date.now(), name, role, phone, photoUrl });
+      saveState(); closeModal(); render(); showToast('সংরক্ষিত হয়েছে!');
+    }
+    function deleteMember(orgId, memId) {
+      if (!canManageEntity(orgId)) return;
+      if (!confirm('রিমুভ করতে চান?')) return;
+      const o = state.organizations.find(x => x.id === orgId); if (!o) return;
+      o.members = (o.members || []).filter(x => x.id !== memId); saveState(); render(); showToast('রিমুভ হয়েছে');
+    }
+
+    function openProgramModal(orgId, prgId = null) {
+      if (!canManageEntity(orgId)) return showToast('অনুমতি নেই');
+      const o = state.organizations.find(x => x.id === orgId); if (!o) return;
+      const pr = prgId ? (o.programs || []).find(x => x.id === prgId) : null;
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex justify-between"><h3 class="font-bold text-lg">${pr ? 'প্রোগ্রাম এডিট' : 'নতুন প্রোগ্রাম যোগ'}</h3><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div>
+          <input id="prgTitle" value="${pr ? pr.title : ''}" placeholder="প্রোগ্রামের নাম" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <input id="prgDate" type="date" value="${pr ? (pr.date||'') : ''}" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <textarea id="prgDetails" rows="3" placeholder="প্রোগ্রামের বিস্তারিত..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${pr ? pr.details : ''}</textarea>
+          <div><label class="text-xs text-slate-500 ml-1">ছবি (ঐচ্ছিক)</label><input id="prgPhoto" type="file" accept="image/*" class="w-full text-xs mt-1"/></div>
+          <button onclick="saveProgram('${orgId}','${prgId||''}')" class="w-full py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">সংরক্ষণ</button>
+        </div>`);
+    }
+    async function saveProgram(orgId, prgId) {
+      const o = state.organizations.find(x => x.id === orgId); if (!o) return;
+      const title = document.getElementById('prgTitle').value.trim(); if (!title) return showToast('শিরোনাম লিখুন');
+      o.programs = o.programs || [];
+      const existing = prgId ? o.programs.find(x => x.id === prgId) : null;
+      const file = document.getElementById('prgPhoto')?.files[0];
+      const photoUrl = file ? await readFileAsDataUrl(file) : (existing ? existing.photoUrl || '' : '');
+      const date = document.getElementById('prgDate').value;
+      const details = document.getElementById('prgDetails').value.trim();
+      if (existing) { existing.title = title; existing.date = date; existing.details = details; existing.photoUrl = photoUrl; }
+      else o.programs.unshift({ id: 'prg_' + Date.now(), title, date, details, photoUrl });
+      saveState(); closeModal(); render(); showToast('প্রোগ্রাম সংরক্ষিত!');
+    }
+    function deleteProgram(orgId, prgId) {
+      if (!canManageEntity(orgId)) return;
+      if (!confirm('রিমুভ করতে চান?')) return;
+      const o = state.organizations.find(x => x.id === orgId); if (!o) return;
+      o.programs = (o.programs || []).filter(x => x.id !== prgId); saveState(); render(); showToast('রিমুভ হয়েছে');
+    }
+
+    function uploadEntityLogo(type, id, input) {
+      if (!canManageEntity(id)) return;
+      const f = input.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const list = type === 'org' ? state.organizations : state.shops;
+        const e = list.find(x => x.id === id); if (!e) return;
+        e.logoUrl = reader.result;
+        extractDominantColor(reader.result, hex => { e.themeColor = hex; saveState(); render(); showToast('লোগো ও অটো-থিম আপডেট হয়েছে!'); });
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function openPaymentModal(shopId) {
+      const s = state.shops.find(x => x.id === shopId); if (!s) return;
+      openModal(`<h3 class="font-bold text-lg mb-2">অর্ডার ও পেমেন্ট</h3><p class="text-xs text-slate-500 mb-3">${s.name} • ${s.paymentInfo}</p><div class="space-y-2.5"><input id="ordName" value="${state.villagerName || ''}" placeholder="আপনার নাম" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><input id="ordItem" placeholder="পণ্যের নাম ও পরিমাণ" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><input id="ordAmt" type="number" placeholder="টাকার পরিমাণ (৳)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/><button onclick="submitOrder('${s.id}')" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">অর্ডার নিশ্চিত করুন</button></div>`);
+    }
+    function submitOrder(shopId) {
+      const customerName = document.getElementById('ordName').value.trim(); const item = document.getElementById('ordItem').value.trim();
+      if (!customerName || !item) return showToast('তথ্য পূরণ করুন');
+      state.orders.unshift({ id: 'ORD-' + Date.now().toString().slice(-4), shopId, customerName, item, total: Number(document.getElementById('ordAmt').value) || 0, createdAt: new Date().toLocaleString('bn-BD') });
+      saveState(); closeModal(); showToast('অর্ডার সফলভাবে পাঠানো হয়েছে!');
+    }
+    function openPosModal(shopId) {
+      const s = state.shops.find(x => x.id === shopId); if (!s) return;
+      openModal(`<h3 class="font-bold text-lg mb-2">POS বিল ও রিসিট</h3><div class="space-y-2.5"><input id="posCust" placeholder="কাস্টমারের নাম" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"/><input id="posDesc" placeholder="পণ্য / সেবার বিবরণ" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"/><input id="posTotal" type="number" placeholder="মোট টাকা (৳)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"/><button onclick="printPos('${s.name}')" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">রিসিট প্রিন্ট করুন</button></div>`);
+    }
+    function printPos(shopName) {
+      document.getElementById('printArea').innerHTML = `<div style="font-family:sans-serif;max-width:300px;margin:auto;text-align:center;border:1px dashed #333;padding:16px;"><h2>${shopName}</h2><p>আমার গ্রাম চৈনপুর</p><hr/><p>কাস্টমার: ${document.getElementById('posCust').value}<br/>বিবরণ: ${document.getElementById('posDesc').value}</p><hr/><h3>মোট: ৳${document.getElementById('posTotal').value}</h3></div>`;
+      closeModal(); window.print();
+    }
+
+    // --- Chat ---
+    function openDirectUserChat(userName) { currentChatThread = 'dm_' + userName.trim(); navigate('chat'); }
+    function openDirectChat(threadId) { currentChatThread = threadId; navigate('chat'); }
+    function renderChat() {
+      document.getElementById('chatUnreadDot').classList.add('hidden');
+      const threads = [{ id: 'public_village', label: '👥 গ্রামবাসী গ্রুপ আড্ডা' }, ...state.shops.map(s => ({ id: 'shop_' + s.id, label: '🏪 ' + s.name })), ...state.organizations.map(o => ({ id: 'org_' + o.id, label: '🏛️ ' + o.name }))];
+      const msgs = state.messages.filter(m => m.threadId === currentChatThread);
+      return `
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${threads.map(t => `<button onclick="currentChatThread='${t.id}';render();" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${currentChatThread === t.id ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-[#161E27] border border-slate-200 dark:border-slate-800'}">${t.label}</button>`).join('')}</div>
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-3 border border-slate-200/70 dark:border-slate-800 flex flex-col h-[62vh]">
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+            ${msgs.map(m => `<div class="flex ${m.senderName === (state.currentUser?.displayName || state.villagerName || 'গ্রামবাসী') ? 'justify-end' : 'justify-start'}"><div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${m.senderName === (state.currentUser?.displayName || state.villagerName || 'গ্রামবাসী') ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}"><div class="text-[10px] font-bold opacity-75 mb-0.5">${m.senderName} • ${m.createdAt}</div><div>${m.textBody}</div></div></div>`).join('') || '<p class="text-center text-xs text-slate-400 mt-10">প্রথম মেসেজ পাঠান!</p>'}
+          </div>
+          <div class="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+            <input id="chatInput" type="text" placeholder="মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')sendChat()" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+            <button onclick="sendChat()" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-paper-plane text-sm"></i></button>
+          </div>
+        </div>`;
+    }
+    function sendChat() {
+      const inp = document.getElementById('chatInput'); const textBody = inp?.value.trim(); if (!textBody) return;
+      state.messages.push({ id: 'm_' + Date.now(), threadId: currentChatThread, senderName: state.currentUser ? state.currentUser.displayName : (state.villagerName || 'গ্রামবাসী'), textBody, createdAt: 'এইমাত্র' });
+      inp.value = ''; saveState(); render();
+    }
+
+    function renderPrayer() {
+      const times = [['ফজর','৫:১০ AM'],['যোহর','১২:০৫ PM'],['আসর','৩:৫৫ PM'],['মাগরিব','৫:২০ PM'],['এশা','৬:৪৫ PM']];
+      return `<h2 class="font-bold text-lg">নামাজের সময়সূচি (চৈনপুর)</h2><div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">${times.map(([n,t]) => `<div class="py-3 flex justify-between font-semibold text-sm"><span>${n}</span><span class="text-emerald-600">${t}</span></div>`).join('')}</div>`;
+    }
+    function renderComplaint() {
+      return `<h2 class="font-bold text-lg">অভিযোগ ও পরামর্শ বক্স</h2><div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-3"><textarea id="compTxt" rows="4" placeholder="রাস্তাঘাট, বিদ্যুৎ বা যেকোনো সমস্যা লিখুন..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea><button onclick="submitComplaint()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm">অভিযোগ পাঠান</button></div>`;
+    }
+    function submitComplaint() {
+      const t = document.getElementById('compTxt').value.trim(); if (!t) return showToast('অভিযোগ লিখুন');
+      state.complaints.unshift({ id: Date.now(), body: t, createdAt: new Date().toLocaleString('bn-BD') }); saveState(); document.getElementById('compTxt').value = ''; showToast('অ্যাডমিনের কাছে অভিযোগ পাঠানো হয়েছে');
+    }
+
+    // --- Auth & Panel ---
     function openLoginModal() {
       openModal(`
         <h3 class="text-lg font-bold text-center mb-1"><span class="font-normal">আমার গ্রাম</span> <span class="brand-highlight">চৈনপুর</span></h3>
-        <p class="text-xs text-center text-slate-500 mb-4">সংগঠন, দোকান ও অ্যাডমিন লগইন</p>
+        <p class="text-xs text-center text-slate-500 mb-4">সুপার অ্যাডমিন / সংগঠন / দোকান লগইন</p>
         <div class="space-y-3">
           <input id="loginUser" placeholder="ইউজার আইডি" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
           <input id="loginPass" type="password" placeholder="পাসওয়ার্ড" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
           <button onclick="doLogin()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">লগইন করুন</button>
           <button onclick="closeModal()" class="w-full py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">বাতিল</button>
-        </div>
-      `);
+        </div>`);
     }
     function doLogin() {
       const u = document.getElementById('loginUser').value.trim();
       const p = document.getElementById('loginPass').value;
       const acc = state.accounts.find(a => a.username === u && a.password === p);
       if (!acc) return showToast('ইউজার আইডি বা পাসওয়ার্ড সঠিক নয়');
-      state.currentUser = { ...acc };
-      logActivity(`লগইন সম্পন্ন: ${acc.displayName}`);
-      saveState(); closeModal();
-      if (acc.mustChangePassword) openChangePassModal(true);
-      else navigate('panel');
-    }
-    function openChangePassModal(mandatory = false) {
-      openModal(`
-        <h3 class="font-bold text-lg mb-2">${mandatory ? 'প্রথমবার লগইনে পাসওয়ার্ড পরিবর্তন' : 'পাসওয়ার্ড পরিবর্তন'}</h3>
-        <div class="space-y-3">
-          <input id="newPass1" type="password" placeholder="নতুন পাসওয়ার্ড" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
-          <button onclick="changePassword()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">পরিবর্তন করুন</button>
-        </div>
-      `);
-    }
-    function changePassword() {
-      const np = document.getElementById('newPass1').value.trim();
-      if (np.length < 4) return showToast('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন');
-      const acc = state.accounts.find(a => a.username === state.currentUser.username);
-      if (acc) { acc.password = np; acc.mustChangePassword = false; }
-      state.currentUser.mustChangePassword = false;
-      logActivity('পাসওয়ার্ড পরিবর্তন করা হয়েছে');
-      saveState(); closeModal(); navigate('panel'); showToast('পাসওয়ার্ড আপডেট হয়েছে');
-    }
-    function resetUserPassword(username) {
-      const np = prompt(`${username} এর জন্য নতুন পাসওয়ার্ড লিখুন:`);
-      if (!np) return;
-      const acc = state.accounts.find(a => a.username === username);
-      if (acc) { acc.password = np; acc.mustChangePassword = true; }
-      logActivity(`পাসওয়ার্ড রিসেট করা হয়েছে: ${username}`);
-      saveState(); showToast('পাসওয়ার্ড রিসেট সফল');
+      state.currentUser = { ...acc }; logActivity(`লগইন: ${acc.displayName}`); saveState(); closeModal(); navigate('panel');
     }
     function logout() { state.currentUser = null; saveState(); navigate('home'); showToast('লগআউট সম্পন্ন'); }
-
+    function resetUserPassword(username) {
+      const np = prompt(`${username} এর জন্য নতুন পাসওয়ার্ড লিখুন:`); if (!np) return;
+      const acc = state.accounts.find(a => a.username === username); if (acc) acc.password = np;
+      saveState(); showToast('পাসওয়ার্ড রিসেট সফল');
+    }
     function renderPanel() {
-      const u = state.currentUser;
-      if (!u) return '<p>লগইন করুন</p>';
-      const logs = u.role === 'super_admin' ? state.activityLogs : state.activityLogs.filter(l => l.actorUsername === u.username);
+      const u = state.currentUser; if (!u) return '<p>লগইন করুন</p>';
       return `
         <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
-            <div><h2 class="font-bold text-lg">${u.displayName}</h2><p class="text-xs text-slate-500">রোল: ${u.role}</p></div>
-            <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 text-xs font-bold">লগআউট</button>
+            <div><h2 class="font-bold text-lg">${u.displayName}</h2><p class="text-xs text-slate-500">রোল: ${u.role === 'super_admin' ? 'সুপার অ্যাডমিন (সকল অ্যাক্সেস)' : 'ম্যানেজার (নিজস্ব প্রোফাইল)'}</p></div>
+            <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">লগআউট</button>
           </div>
           <div class="flex gap-2 flex-wrap">
-            <button onclick="openChangePassModal(false)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">পাসওয়ার্ড পরিবর্তন</button>
             <button onclick="openNoticeModal()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ নতুন নোটিশ</button>
+            ${u.entityId ? `<button onclick="navigate('${u.role === 'shop' ? 'shop_detail' : 'org_detail'}','${u.entityId}')" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold">আমার প্রোফাইল ম্যানেজ</button>` : ''}
           </div>
         </div>
-        ${u.role === 'super_admin' ? `
+        ${isSuperAdmin() ? `
           <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
             <h3 class="font-bold text-sm">অ্যাকাউন্ট ম্যানেজমেন্ট ও পাসওয়ার্ড রিসেট</h3>
-            ${state.accounts.filter(a => a.role !== 'super_admin').map(a => `
-              <div class="flex items-center justify-between py-2 border-b last:border-0 border-slate-100 dark:border-slate-800 text-xs">
-                <div><b>${a.displayName}</b> <span class="text-slate-400">(${a.username})</span></div>
-                <button onclick="resetUserPassword('${a.username}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">রিসেট</button>
-              </div>
-            `).join('')}
-          </div>
-        ` : ''}
-        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
-          <h3 class="font-bold text-sm">অ্যাক্টিভিটি লগ</h3>
-          ${logs.slice(0, 15).map(l => `<div class="text-xs py-1.5 border-b last:border-0 border-slate-100 dark:border-slate-800 flex justify-between gap-2"><span>${l.action}</span><span class="text-slate-400 shrink-0">${l.actorUsername}</span></div>`).join('')}
-        </div>
-      `;
+            ${state.accounts.filter(a => a.role !== 'super_admin').map(a => `<div class="flex items-center justify-between py-2 border-b last:border-0 border-slate-100 dark:border-slate-800 text-xs"><div><b>${a.displayName}</b> <span class="text-slate-400">(${a.username})</span></div><button onclick="resetUserPassword('${a.username}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">রিসেট</button></div>`).join('')}
+          </div>` : ''}`;
     }
+    function openNotifications() { openModal(`<h3 class="font-bold text-lg mb-3">নোটিফিকেশন</h3><p class="text-slate-400 text-center py-4 text-xs">কোনো নতুন প্রাইভেট নোটিফিকেশন নেই।</p><button onclick="closeModal()" class="w-full mt-3 py-2 rounded-2xl bg-emerald-600 text-white text-sm font-semibold">বন্ধ করুন</button>`); }
 
-    function openNotifications() {
-      openModal(`
-        <h3 class="font-bold text-lg mb-3">নোটিফিকেশন</h3>
-        <div class="space-y-2 text-xs">
-          ${privateNotifications.length ? privateNotifications.map(n => `<div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">${n}</div>`).join('') : '<p class="text-slate-400 text-center py-4">কোনো নতুন প্রাইভেট নোটিফিকেশন নেই।</p>'}
-        </div>
-        <button onclick="closeModal()" class="w-full mt-3 py-2 rounded-2xl bg-emerald-600 text-white text-sm font-semibold">বন্ধ করুন</button>
-      `);
-    }
-
-    // Urgent Notice Auto-Popup on Launch
-    function checkUrgentPopup() {
-      const urg = state.notices.find(n => n.isUrgent);
-      if (urg && !safeSessionGet('seen_urgent_' + urg.id)) {
-        safeSessionSet('seen_urgent_' + urg.id, '1');
-        openNoticeDetail(urg.id);
-      }
-    }
-
-    // Init
     applyTheme();
     render();
     syncFromSupabase();
-    setTimeout(checkUrgentPopup, 400);
   </script>
 </body>
 </html>
