@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>আমার গ্রাম চৈনপুর - ডিজিটাল কমিউনিটি ও সেবা</title>
+
+  <!-- Tailwind CSS with explicit dark mode class -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', 'system-ui', 'sans-serif'],
+            display: ['"Baloo Da 2"', '"Hind Siliguri"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Hind Siliguri & Baloo Da 2 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body { font-family: 'Hind Siliguri', sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
+    .brand-highlight {
+      font-family: 'Baloo Da 2', 'Hind Siliguri', sans-serif;
+      font-weight: 800;
+      background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    .dark .brand-highlight {
+      background: linear-gradient(135deg, #34d399 0%, #2dd4bf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-bar {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideUp 0.22s ease-out; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: fixed; inset: 0; background: #fff; color: #000; padding: 20px; }
+    }
+  </style>
+</head>
+<body class="bg-[#F2F2F7] text-slate-900 dark:bg-[#0B0F14] dark:text-slate-100 min-h-screen pb-24">
+
+  <!-- Top Frosted Glass Header -->
+  <header class="sticky top-0 z-40 glass-bar bg-white/85 dark:bg-[#121820]/85 border-b border-slate-200/70 dark:border-slate-800/80 px-3 py-2.5">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="backBtn" onclick="goBack()" class="hidden w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center active:scale-95 transition">
+          <i class="fa-solid fa-chevron-left text-sm"></i>
+        </button>
+        <button id="menuBtn" onclick="toggleSidebar(true)" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center active:scale-95 transition">
+          <i class="fa-solid fa-bars text-base"></i>
+        </button>
+        <div onclick="navigate('home')" class="cursor-pointer truncate">
+          <h1 id="headerTitle" class="text-lg leading-tight text-slate-900 dark:text-white truncate">
+            <span class="font-normal">আমার গ্রাম</span> <span class="brand-highlight">চৈনপুর</span>
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-none mt-0.5">ডিজিটাল কমিউনিটি ও সেবা</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="cycleTheme()" id="themeBtn" title="ডে/নাইট/অটো মোড" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-amber-500 dark:text-emerald-400 flex items-center justify-center active:scale-95 transition">
+          <i class="fa-solid fa-sun text-sm"></i>
+        </button>
+        <button onclick="openNotifications()" class="relative w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center active:scale-95 transition">
+          <i class="fa-regular fa-bell text-sm"></i>
+          <span id="notifDot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full ring-2 ring-white dark:ring-[#121820]"></span>
+        </button>
+        <button id="authHeaderBtn" onclick="handleAuthButton()" class="px-3 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+          <i class="fa-solid fa-right-to-bracket text-xs"></i>
+          <span id="authHeaderLabel">লগইন</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Left Sliding Sidebar -->
+  <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]"></div>
+  <aside id="sidebarDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-white dark:bg-[#121820] border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-250 flex flex-col">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <div class="text-lg text-slate-900 dark:text-white leading-tight">
+          <span class="font-normal">আমার গ্রাম</span> <span class="brand-highlight">চৈনপুর</span>
+        </div>
+        <div class="text-xs text-slate-500 dark:text-slate-400">সকল পেজ ও সেবার তালিকা</div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3 space-y-4 text-sm">
+      <div>
+        <p class="px-2.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">মূল পাতা</p>
+        <button onclick="sidebarNav('home')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left font-medium"><i class="fa-solid fa-house text-emerald-600 w-5"></i>হোম ফিড</button>
+        <button onclick="sidebarNav('notices')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left font-medium"><i class="fa-solid fa-bullhorn text-amber-500 w-5"></i>নোটিশ বোর্ড</button>
+        <button onclick="sidebarNav('chat')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left font-medium"><i class="fa-solid fa-comments text-sky-500 w-5"></i>মেসেজিং ও চ্যাট</button>
+      </div>
+
+      <div>
+        <p class="px-2.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">সংগঠন ও প্রতিষ্ঠান</p>
+        <button onclick="sidebarNav('orgs', 'সকল')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-users text-emerald-600 w-5"></i>সকল সংগঠন</button>
+        <button onclick="sidebarNav('orgs', 'রক্তদান গ্রুপ')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-droplet text-rose-500 w-5"></i>রক্তদান গ্রুপ</button>
+        <button onclick="sidebarNav('orgs', 'সামাজিক সংগঠন')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-handshake text-teal-600 w-5"></i>সামাজিক সংগঠন</button>
+        <button onclick="sidebarNav('orgs', 'শিক্ষা প্রতিষ্ঠান')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-school text-indigo-500 w-5"></i>শিক্ষা প্রতিষ্ঠান</button>
+        <button onclick="sidebarNav('orgs', 'ধর্মীয় প্রতিষ্ঠান')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-mosque text-emerald-700 w-5"></i>ধর্মীয় প্রতিষ্ঠান</button>
+      </div>
+
+      <div>
+        <p class="px-2.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">ডিজিটাল বাজার ও দোকান</p>
+        <button onclick="sidebarNav('shops', 'সকল')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-store text-sky-600 w-5"></i>সকল দোকান</button>
+        <button onclick="sidebarNav('shops', 'কম্পিউটার দোকান')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-laptop text-blue-500 w-5"></i>কম্পিউটার দোকান</button>
+        <button onclick="sidebarNav('shops', 'মুদি দোকান')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-basket-shopping text-orange-500 w-5"></i>মুদি দোকান</button>
+        <button onclick="sidebarNav('shops', 'হোটেল')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-utensils text-amber-600 w-5"></i>হোটেল ও রেস্টুরেন্ট</button>
+        <button onclick="sidebarNav('shops', 'চায়ের দোকান')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-mug-hot text-yellow-700 w-5"></i>চায়ের দোকান</button>
+        <button onclick="sidebarNav('shops', 'মুরগির দোকান')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-drumstick-bite text-red-500 w-5"></i>মুরগির দোকান</button>
+        <button onclick="sidebarNav('shops', 'সেলুন দোকান')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-scissors text-purple-500 w-5"></i>সেলুন দোকান</button>
+      </div>
+
+      <div>
+        <p class="px-2.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">সেবা ও যোগাযোগ</p>
+        <button onclick="sidebarNav('services')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-phone-volume text-rose-600 w-5"></i>জরুরি নম্বর ও রক্তদাতা</button>
+        <button onclick="sidebarNav('prayer')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-clock text-emerald-600 w-5"></i>নামাজের সময়সূচি</button>
+        <button onclick="sidebarNav('complaint')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left"><i class="fa-solid fa-comment-dots text-amber-600 w-5"></i>অভিযোগ ও পরামর্শ বক্স</button>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+        <p class="px-2.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">থিম ও অ্যাকাউন্ট</p>
+        <div class="grid grid-cols-3 gap-1.5 px-1 mb-2">
+          <button onclick="setTheme('light')" class="py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">☀️ ডে</button>
+          <button onclick="setTheme('dark')" class="py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">🌙 নাইট</button>
+          <button onclick="setTheme('auto')" class="py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">🔄 অটো</button>
+        </div>
+        <button id="sidebarPanelBtn" onclick="sidebarOpenAccount()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold text-left">
+          <i class="fa-solid fa-shield-halved w-5"></i><span>অ্যাডমিন / প্রোফাইল প্যানেল</span>
+        </button>
+      </div>
+    </div>
+    <div class="p-3 text-[11px] text-center text-slate-400 border-t border-slate-200 dark:border-slate-800">
+      <span id="dbStatusBadge">● Supabase Connected</span>
+    </div>
+  </aside>
+
+  <!-- Main Content Container -->
+  <main id="appMain" class="max-w-xl mx-auto px-3 pt-3 pb-8 space-y-3"></main>
+
+  <!-- Bottom 5-Icon Dock -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 glass-bar bg-white/90 dark:bg-[#121820]/90 border-t border-slate-200/80 dark:border-slate-800/80 px-2 pt-1.5 pb-2">
+    <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
+      <button data-nav="home" onclick="navigate('home')" class="nav-tab flex flex-col items-center py-1 rounded-xl text-emerald-600">
+        <i class="fa-solid fa-house text-lg"></i><span class="text-[11px] font-semibold mt-0.5">হোম</span>
+      </button>
+      <button data-nav="notices" onclick="navigate('notices')" class="nav-tab flex flex-col items-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+        <i class="fa-solid fa-bullhorn text-lg"></i><span class="text-[11px] font-medium mt-0.5">নোটিশ</span>
+      </button>
+      <button data-nav="orgs" onclick="navigate('orgs')" class="nav-tab flex flex-col items-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+        <i class="fa-solid fa-users text-lg"></i><span class="text-[11px] font-medium mt-0.5">সংগঠন</span>
+      </button>
+      <button data-nav="shops" onclick="navigate('shops')" class="nav-tab flex flex-col items-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+        <i class="fa-solid fa-store text-lg"></i><span class="text-[11px] font-medium mt-0.5">বাজার</span>
+      </button>
+      <button data-nav="chat" onclick="navigate('chat')" class="nav-tab relative flex flex-col items-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+        <i class="fa-solid fa-comments text-lg"></i><span class="text-[11px] font-medium mt-0.5">চ্যাট</span>
+        <span id="chatUnreadDot" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Generic Modal Root -->
+  <div id="modalRoot" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div id="modalBox" class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#161E27] text-slate-900 dark:text-slate-100 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 animate-in"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 dark:bg-emerald-600 text-white text-xs font-semibold shadow-xl flex items-center gap-2 max-w-[90vw]">
+    <i class="fa-solid fa-circle-check text-emerald-400 dark:text-white"></i>
+    <span id="toastMsg">সম্পন্ন হয়েছে</span>
+  </div>
+
+  <!-- Hidden Print Area for POS Receipt -->
+  <div id="printArea" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // ১. Supabase কনফিগারেশন (আমার গ্রাম চৈনপুর)
+    // =========================================================================
+    const SUPABASE_URL = 'https://lmsnbqzyqdnwcknoxchw.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_wddTllq2k4YqpHyHW2uD8A_Nr4DBH8w';
+    const STORAGE_BUCKET = 'chainpur-media';
+
+    let sb = null;
+    try {
+      if (window.supabase) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      console.warn('Supabase init failed, running local cache mode:', e);
+    }
+
+    // Safe Storage Helpers
+    function safeGet(k, fallback) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    }
+    function safeSet(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    }
+    function safeSessionGet(k) {
+      try { return sessionStorage.getItem(k); } catch { return null; }
+    }
+    function safeSessionSet(k, v) {
+      try { sessionStorage.setItem(k, v); } catch {}
+    }
+
+    // =========================================================================
+    // ২. অ্যাপ ডেটা ও ডিফল্ট সিড (Offline-First + Supabase Sync)
+    // =========================================================================
+    const DEFAULT_STATE = {
+      theme: 'auto', // 'light' | 'dark' | 'auto'
+      villagerName: '',
+      currentUser: null, // { username, role, displayName, entityId, mustChangePassword }
+      accounts: [
+        { username: 'admin', password: '1234', role: 'super_admin', displayName: 'সুপার অ্যাডমিন', entityId: null, mustChangePassword: true },
+        { username: 'alfalah', password: '1234', role: 'org', displayName: 'আল-ফালাহ সমবায় সমিতি', entityId: 'alfalah', mustChangePassword: true },
+        { username: 'trust', password: '1234', role: 'org', displayName: 'হাজী আব্দুর রহিম ও সেলিনা বেগম ট্রাস্ট', entityId: 'trust', mustChangePassword: true },
+        { username: 'bitpoint', password: '1234', role: 'shop', displayName: 'বিট পয়েন্ট ডিজিটাল সার্ভিস', entityId: 'bitpoint', mustChangePassword: true },
+        { username: 'rahman', password: '1234', role: 'shop', displayName: 'রহমান মুদি স্টোর', entityId: 'rahman', mustChangePassword: true }
+      ],
+      organizations: [
+        { id: 'alfalah', name: 'আল-ফালাহ সমবায় সমিতি', category: 'সামাজিক সংগঠন', themeColor: '#059669', logoUrl: '', phone: '01700000001', description: 'চৈনপুর গ্রামের ২৫ জন সদস্যের সঞ্চয় ও সামাজিক উন্নয়নমূলক সমবায় সমিতি।' },
+        { id: 'trust', name: 'হাজী আব্দুর রহিম ও সেলিনা বেগম ট্রাস্ট', category: 'ধর্মীয় প্রতিষ্ঠান', themeColor: '#0d9488', logoUrl: '', phone: '01700000002', description: 'মাদ্রাসা, মসজিদ ও জনকল্যাণমূলক দাতব্য প্রতিষ্ঠান, চৈনপুর।' },
+        { id: 'blood', name: 'চৈনপুর ব্লাড ডোনেশন ক্লাব', category: 'রক্তদান গ্রুপ', themeColor: '#e11d48', logoUrl: '', phone: '01700000003', description: 'জরুরি রক্তের প্রয়োজনে ২৪ ঘণ্টা স্বেচ্ছাসেবী রক্তদাতা সংগঠন।' },
+        { id: 'school', name: 'চৈনপুর সরকারি প্রাথমিক বিদ্যালয়', category: 'শিক্ষা প্রতিষ্ঠান', themeColor: '#4f46e5', logoUrl: '', phone: '01700000004', description: 'গ্রামের প্রাথমিক শিক্ষা বিস্তারে নিবেদিত ঐতিহ্যবাহী শিক্ষাপ্রতিষ্ঠান।' }
+      ],
+      shops: [
+        { id: 'bitpoint', name: 'বিট পয়েন্ট ডিজিটাল সার্ভিস', category: 'কম্পিউটার দোকান', ownerName: 'মোঃ ফারুক', themeColor: '#0284c7', logoUrl: '', phone: '01711111111', address: 'চৈনপুর বাজার', paymentInfo: 'বিকাশ/নগদ: 01711111111', products: [
+          { id: 'p1', name: 'ফটো প্রিন্ট (পাসপোর্ট সাইজ ৪ কপি)', price: 50, unit: 'সেট' },
+          { id: 'p2', name: 'অনলাইন জব / কলেজ আবেদন', price: 150, unit: 'আবেদন' },
+          { id: 'p3', name: 'বিমান/ট্রেন/বাস টিকিট বুকিং', price: 50, unit: 'সার্ভিস চার্জ' }
+        ]},
+        { id: 'rahman', name: 'রহমান মুদি স্টোর', category: 'মুদি দোকান', ownerName: 'আব্দুর রহমান', themeColor: '#d97706', logoUrl: '', phone: '01722222222', address: 'চৈনপুর বাজার মেইন রোড', paymentInfo: 'বিকাশ: 01722222222', products: [
+          { id: 'p4', name: 'মিনিকেট চাল', price: 72, unit: 'কেজি' },
+          { id: 'p5', name: 'সয়াবিন তেল', price: 175, unit: 'লিটার' },
+          { id: 'p6', name: 'মসুর ডাল', price: 130, unit: 'কেজি' }
+        ]},
+        { id: 'bismillah_hotel', name: 'বিসমিল্লাহ হোটেল ও রেস্টুরেন্ট', category: 'হোটেল', ownerName: 'মোঃ সালাম', themeColor: '#ea580c', logoUrl: '', phone: '01733333333', address: 'চৈনপুর বাসস্ট্যান্ড', paymentInfo: 'নগদ: 01733333333', products: [
+          { id: 'p7', name: 'ভাত ও মুরগির ঝোল', price: 120, unit: 'প্লেট' },
+          { id: 'p8', name: 'পরোটা ও ডাল-ভাজি', price: 40, unit: 'সেট' }
+        ]},
+        { id: 'cha_ghor', name: 'ভাই ভাই চায়ের দোকান', category: 'চায়ের দোকান', ownerName: 'মোঃ করিম', themeColor: '#92400e', logoUrl: '', phone: '01744444444', address: 'পূর্বপাড়া মোড়', paymentInfo: 'ক্যাশ', products: [
+          { id: 'p9', name: 'দুধ চা', price: 15, unit: 'কাপ' },
+          { id: 'p10', name: 'মাল্টি লেমন চা', price: 10, unit: 'কাপ' }
+        ]},
+        { id: 'poultry', name: 'মদিনা মুরগির দোকান', category: 'মুরগির দোকান', ownerName: 'মোঃ হানিফ', themeColor: '#dc2626', logoUrl: '', phone: '01755555555', address: 'বাজার কাঁচাবাজার', paymentInfo: 'বিকাশ: 01755555555', products: [
+          { id: 'p11', name: 'ব্রয়লার মুরগি', price: 190, unit: 'কেজি' },
+          { id: 'p12', name: 'সোনালি মুরগি', price: 320, unit: 'কেজি' }
+        ]},
+        { id: 'salon', name: 'আধুনিক জেন্টস সেলুন', category: 'সেলুন দোকান', ownerName: 'রবিউল ইসলাম', themeColor: '#7c3aed', logoUrl: '', phone: '01766666666', address: 'চৈনপুর বাজার', paymentInfo: 'ক্যাশ / বিকাশ', products: [
+          { id: 'p13', name: 'চুল কাটা', price: 80, unit: 'বার' },
+          { id: 'p14', name: 'দাড়ি শেভ / ট্রিম', price: 50, unit: 'বার' }
+        ]}
+      ],
+      notices: [
+        { id: 'n1', title: 'জরুরি ফ্রি মেডিকেল ক্যাম্প ও রক্তদান কর্মসূচি', body: 'আগামীকাল সকাল ৯টা থেকে বিকাল ৪টা পর্যন্ত চৈনপুর পূর্বপাড়া জামে মসজিদ প্রাঙ্গণে ফ্রি মেডিকেল ক্যাম্প ও রক্তদান কর্মসূচি অনুষ্ঠিত হবে। সবাইকে অংশগ্রহণের অনুরোধ জানানো হচ্ছে।', authorName: 'হাজী আব্দুর রহিম ও সেলিনা বেগম ট্রাস্ট', authorRole: 'org', entityId: 'trust', isUrgent: true, createdAt: 'আজ' },
+        { id: 'n2', title: 'মাসিক সঞ্চয় জমা দেওয়ার সময়সীমা', body: 'সকল সদস্যকে মাসের ৫ তারিখের মধ্যে মাসিক সঞ্চয় জমা দেওয়ার জন্য বিশেষভাবে অনুরোধ করা যাচ্ছে।', authorName: 'আল-ফালাহ সমবায় সমিতি', authorRole: 'org', entityId: 'alfalah', isUrgent: false, createdAt: 'গতকাল' },
+        { id: 'n3', title: 'রাস্তার সংস্কার কাজ চলছে', body: 'চৈনপুর বাজার থেকে পূর্বপাড়া রাস্তার সংস্কার কাজ চলছে। চলাচলের সময় সতর্কতা অবলম্বন করুন।', authorName: 'সুপার অ্যাডমিন', authorRole: 'super_admin', entityId: null, isUrgent: false, createdAt: '২ দিন আগে' }
+      ],
+      posts: [
+        { id: 'post1', authorName: 'মোঃ রাকিবুল ইসলাম', content: 'আজ সকালে চৈনপুর বাজারের রাস্তাটা পরিষ্কার করার কাজ শুরু হয়েছে। সবাই মিলেমিশে কাজ করলে আমাদের গ্রাম আরও সুন্দর হবে!', imageUrl: '', locationName: 'চৈনপুর বাজার, মুরাদনগর', likes: 18, liked: false, createdAt: '১৫ মিনিট আগে', comments: [
+          { id: 'c1', authorName: 'মোঃ ফারুক', body: 'খুবই ভালো উদ্যোগ, জাযাকাল্লাহু খাইরান!', createdAt: '১০ মিনিট আগে', replies: [
+            { id: 'r1', authorName: 'মোঃ রাকিবুল ইসলাম', body: 'ধন্যবাদ ভাই, কালকেও সবাই থাকবেন।', createdAt: '৫ মিনিট আগে' }
+          ]}
+        ]}
+      ],
+      messages: [
+        { id: 'm1', threadId: 'public_village', senderName: 'মোঃ ফারুক', senderRole: 'public', receiverId: 'public_village', textBody: 'আসসালামু আলাইকুম সবাইকে! আমাদের গ্রাম চৈনপুর অ্যাপে স্বাগতম।', voiceUrl: '', audioDuration: '', isPrivateAdmin: false, createdAt: '১০:০০ AM' }
+      ],
+      orders: [],
+      activityLogs: [
+        { id: 'log1', actorUsername: 'admin', actorRole: 'super_admin', entityId: null, action: 'সিস্টেম চালু করা হয়েছে', createdAt: 'আজ' }
+      ],
+      donors: [
+        { name: 'মোঃ তানভীর', group: 'O+', phone: '01710000011', area: 'পূর্বপাড়া' },
+        { name: 'মোঃ সাইফুল', group: 'A+', phone: '01710000012', area: 'পশ্চিমপাড়া' },
+        { name: 'মোঃ হাসান', group: 'B+', phone: '01710000013', area: 'বাজার রোড' },
+        { name: 'মোঃ নাঈম', group: 'AB+', phone: '01710000014', area: 'উত্তরপাড়া' }
+      ],
+      complaints: []
+    };
+
+    let state = safeGet('chainpur_state_v3', null) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+    function saveState() { safeSet('chainpur_state_v3', state); }
+
+    // Navigation History
+    let viewStack = [{ page: 'home', param: null }];
+    let currentOrgFilter = 'সকল';
+    let currentShopFilter = 'সকল';
+    let currentChatThread = 'public_village';
+    let currentCarouselIdx = 0;
+    let carouselTimer = null;
+    let pendingPostImage = '';
+    let pendingPostLocation = '';
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recInterval = null;
+    let recSeconds = 0;
+    let isSimRecording = false;
+    let privateNotifications = [];
+
+    // =========================================================================
+    // ৩. Supabase রিয়েল-টাইম সিঙ্ক ও হেল্পার ফাংশন
+    // =========================================================================
+    async function syncFromSupabase() {
+      if (!sb) return;
+      try {
+        const [{ data: postsData }, { data: noticesData }, { data: msgData }] = await Promise.all([
+          sb.from('posts').select('*').order('created_at', { ascending: false }).limit(30),
+          sb.from('notices').select('*').order('created_at', { ascending: false }).limit(20),
+          sb.from('messages').select('*').order('created_at', { ascending: true }).limit(100)
+        ]);
+        if (noticesData && noticesData.length) {
+          state.notices = noticesData.map(n => ({
+            id: n.id, title: n.title, body: n.body, authorName: n.author_name,
+            authorRole: n.author_role, entityId: n.entity_id, isUrgent: n.is_urgent,
+            createdAt: formatTime(n.created_at)
+          }));
+        }
+        if (postsData && postsData.length) {
+          state.posts = postsData.map(p => ({
+            id: p.id, authorName: p.author_name, content: p.content, imageUrl: p.image_url || '',
+            locationName: p.location_name || '', likes: p.likes_count || 0, liked: false,
+            createdAt: formatTime(p.created_at), comments: []
+          }));
+        }
+        if (msgData && msgData.length) {
+          state.messages = msgData.map(m => ({
+            id: m.id, threadId: m.thread_id, senderName: m.sender_name, senderRole: m.sender_role,
+            receiverId: m.receiver_id, textBody: m.text_body || '', voiceUrl: m.voice_url || '',
+            audioDuration: m.audio_duration || '', isPrivateAdmin: !!m.is_private_admin,
+            createdAt: formatTime(m.created_at)
+          }));
+        }
+        saveState();
+        render();
+        subscribeRealtime();
+      } catch (e) {
+        console.warn('Supabase sync skipped:', e.message);
+      }
+    }
+
+    function subscribeRealtime() {
+      if (!sb || window._sbSubscribed) return;
+      window._sbSubscribed = true;
+      sb.channel('chainpur-live')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+          const m = payload.new;
+          if (!state.messages.some(x => x.id === m.id)) {
+            state.messages.push({
+              id: m.id, threadId: m.thread_id, senderName: m.sender_name, senderRole: m.sender_role,
+              receiverId: m.receiver_id, textBody: m.text_body || '', voiceUrl: m.voice_url || '',
+              audioDuration: m.audio_duration || '', isPrivateAdmin: !!m.is_private_admin,
+              createdAt: formatTime(m.created_at)
+            });
+            saveState();
+            const cur = viewStack[viewStack.length - 1];
+            if (cur.page === 'chat') render();
+            else document.getElementById('chatUnreadDot').classList.remove('hidden');
+          }
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notices' }, () => syncFromSupabase())
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => syncFromSupabase())
+        .subscribe();
+    }
+
+    async function uploadMediaToSupabase(fileBlob, ext = 'jpg') {
+      if (!sb) return null;
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { data, error } = await sb.storage.from(STORAGE_BUCKET).upload(fileName, fileBlob, { upsert: true });
+      if (error) { console.warn('Upload err:', error.message); return null; }
+      const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(data.path);
+      return pub.publicUrl;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return 'এইমাত্র';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+      } catch { return 'এইমাত্র'; }
+    }
+
+    function logActivity(action) {
+      const u = state.currentUser;
+      const entry = {
+        id: 'log_' + Date.now(),
+        actorUsername: u ? u.username : 'public',
+        actorRole: u ? u.role : 'public',
+        entityId: u ? u.entityId : null,
+        action,
+        createdAt: new Date().toLocaleString('bn-BD')
+      };
+      state.activityLogs.unshift(entry);
+      saveState();
+      if (sb) {
+        sb.from('activity_logs').insert({
+          actor_username: entry.actorUsername,
+          actor_role: entry.actorRole,
+          entity_id: entry.entityId,
+          action: entry.action
+        }).then(() => {});
+      }
+    }
+
+    // =========================================================================
+    // ৪. থিম (ডে / নাইট / অটো) ও ইউটিলিটি
+    // =========================================================================
+    function applyTheme() {
+      let isDark = false;
+      if (state.theme === 'dark') isDark = true;
+      else if (state.theme === 'auto') isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', isDark);
+      const btn = document.getElementById('themeBtn');
+      if (btn) {
+        if (state.theme === 'light') btn.innerHTML = '<i class="fa-solid fa-sun text-amber-500"></i>';
+        else if (state.theme === 'dark') btn.innerHTML = '<i class="fa-solid fa-moon text-emerald-400"></i>';
+        else btn.innerHTML = '<i class="fa-solid fa-circle-half-stroke text-teal-500"></i>';
+      }
+    }
+    function setTheme(t) { state.theme = t; saveState(); applyTheme(); showToast(t === 'light' ? 'ডে মোড চালু হয়েছে' : t === 'dark' ? 'নাইট মোড চালু হয়েছে' : 'অটো মোড চালু হয়েছে'); }
+    function cycleTheme() { setTheme(state.theme === 'light' ? 'dark' : state.theme === 'dark' ? 'auto' : 'light'); }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalRoot').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modalRoot').classList.add('hidden'); }
+
+    function toggleSidebar(open) {
+      const d = document.getElementById('sidebarDrawer');
+      const o = document.getElementById('sidebarOverlay');
+      if (open) { o.classList.remove('hidden'); d.classList.remove('-translate-x-full'); }
+      else { o.classList.add('hidden'); d.classList.add('-translate-x-full'); }
+    }
+    function sidebarNav(page, filter) {
+      toggleSidebar(false);
+      if (page === 'orgs' && filter) currentOrgFilter = filter;
+      if (page === 'shops' && filter) currentShopFilter = filter;
+      navigate(page);
+    }
+    function sidebarOpenAccount() {
+      toggleSidebar(false);
+      if (state.currentUser) navigate('panel');
+      else openLoginModal();
+    }
+
+    function updateAuthUI() {
+      const lbl = document.getElementById('authHeaderLabel');
+      const btn = document.getElementById('authHeaderBtn');
+      if (state.currentUser) {
+        lbl.textContent = state.currentUser.role === 'super_admin' ? 'অ্যাডমিন' : 'প্যানেল';
+        btn.className = 'px-3 h-9 rounded-full bg-slate-900 dark:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm';
+      } else {
+        lbl.textContent = 'লগইন';
+        btn.className = 'px-3 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm';
+      }
+    }
+    function handleAuthButton() {
+      if (state.currentUser) navigate('panel');
+      else openLoginModal();
+    }
+
+    // Navigation with Browser Back Stack
+    function navigate(page, param = null, pushHistory = true) {
+      const top = viewStack[viewStack.length - 1];
+      if (top.page !== page || top.param !== param) {
+        viewStack.push({ page, param });
+        if (pushHistory) {
+          try { history.pushState({ idx: viewStack.length - 1 }, '', '#' + page); } catch {}
+        }
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function goBack() {
+      if (viewStack.length > 1) {
+        viewStack.pop();
+        render();
+      } else {
+        navigate('home', null, false);
+      }
+    }
+    window.addEventListener('popstate', () => {
+      if (viewStack.length > 1) { viewStack.pop(); render(); }
+    });
+
+    // =========================================================================
+    // ৫. অটো কালার এক্সট্রাকশন (লোগো আপলোড করলে)
+    // =========================================================================
+    function extractDominantColor(dataUrl, callback) {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        const ctx = c.getContext('2d');
+        c.width = 48; c.height = 48;
+        ctx.drawImage(img, 0, 0, 48, 48);
+        const data = ctx.getImageData(0, 0, 48, 48).data;
+        let r = 0, g = 0, b = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          if (a > 120 && lum > 25 && lum < 235) {
+            r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+          }
+        }
+        if (count > 0) {
+          const hex = '#' + [r, g, b].map(v => Math.round(v / count).toString(16).padStart(2, '0')).join('');
+          callback(hex);
+        } else callback('#059669');
+      };
+      img.src = dataUrl;
+    }
+
+    // =========================================================================
+    // ৬. মূল রেন্ডারার
+    // =========================================================================
+    function render() {
+      const cur = viewStack[viewStack.length - 1];
+      const main = document.getElementById('appMain');
+      const backBtn = document.getElementById('backBtn');
+      const menuBtn = document.getElementById('menuBtn');
+      const isHome = cur.page === 'home';
+
+      backBtn.classList.toggle('hidden', isHome);
+      menuBtn.classList.toggle('hidden', !isHome);
+
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        const active = b.dataset.nav === cur.page;
+        b.className = `nav-tab relative flex flex-col items-center py-1 rounded-xl ${active ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400 font-medium'}`;
+      });
+
+      clearInterval(carouselTimer);
+      if (cur.page === 'home') { main.innerHTML = renderHome(); startCarousel(); }
+      else if (cur.page === 'notices') main.innerHTML = renderNotices();
+      else if (cur.page === 'orgs') main.innerHTML = renderOrgs();
+      else if (cur.page === 'org_detail') main.innerHTML = renderOrgDetail(cur.param);
+      else if (cur.page === 'shops') main.innerHTML = renderShops();
+      else if (cur.page === 'shop_detail') main.innerHTML = renderShopDetail(cur.param);
+      else if (cur.page === 'chat') main.innerHTML = renderChat();
+      else if (cur.page === 'services') main.innerHTML = renderServices();
+      else if (cur.page === 'prayer') main.innerHTML = renderPrayer();
+      else if (cur.page === 'complaint') main.innerHTML = renderComplaint();
+      else if (cur.page === 'panel') main.innerHTML = renderPanel();
+      updateAuthUI();
+    }
+
+    // --- Home Feed ---
+    function renderHome() {
+      const notices = state.notices || [];
+      const curN = notices[currentCarouselIdx % Math.max(1, notices.length)];
+      const noticeHtml = curN ? `
+        <div onclick="openNoticeDetail('${curN.id}')" class="cursor-pointer rounded-3xl p-4 border shadow-sm transition-all ${curN.isUrgent ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800'}">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-white shadow-sm ${curN.isUrgent ? 'bg-rose-600' : 'bg-amber-500'}">
+              <i class="fa-solid ${curN.isUrgent ? 'fa-triangle-exclamation' : 'fa-bullhorn'} text-lg"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${curN.isUrgent ? 'bg-rose-200 text-rose-900 dark:bg-rose-900 dark:text-rose-100' : 'bg-amber-200 text-amber-900 dark:bg-amber-900 dark:text-amber-100'}">${curN.authorName}</span>
+                ${curN.isUrgent ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">জরুরি</span>' : ''}
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white text-sm leading-snug">${curN.title}</h3>
+              <p class="text-xs text-slate-700 dark:text-slate-300 line-clamp-1 mt-0.5">${curN.body}</p>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-400 self-center text-xs"></i>
+          </div>
+          <div class="flex justify-center gap-1.5 mt-3">
+            ${notices.map((_, i) => `<span class="h-1.5 rounded-full transition-all ${i === (currentCarouselIdx % notices.length) ? 'w-5 bg-emerald-600 dark:bg-emerald-400' : 'w-1.5 bg-slate-300 dark:bg-slate-600'}"></span>`).join('')}
+          </div>
+        </div>` : '';
+
+      const postsHtml = state.posts.map(p => `
+        <article class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3 animate-in">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm">
+              ${(p.authorName || 'গ্রা').slice(0, 1)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">${p.authorName}</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 flex-wrap">
+                <span>${p.createdAt}</span>
+                ${p.locationName ? `<span>•</span><span class="text-emerald-600 dark:text-emerald-400 font-medium"><i class="fa-solid fa-location-dot mr-0.5"></i>${p.locationName}</span>` : ''}
+              </p>
+            </div>
+          </div>
+          <p class="text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line">${p.content}</p>
+          ${p.imageUrl ? `<img src="${p.imageUrl}" class="w-full max-h-80 object-cover rounded-2xl border border-slate-200 dark:border-slate-800" />` : ''}
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <button onclick="toggleLike('${p.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 ${p.liked ? 'text-emerald-600 dark:text-emerald-400' : ''}">
+              <i class="fa-${p.liked ? 'solid' : 'regular'} fa-thumbs-up"></i><span>লাইক (${p.likes || 0})</span>
+            </button>
+            <button onclick="toggleCommentBox('${p.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+              <i class="fa-regular fa-comment"></i><span>কমেন্ট (${(p.comments || []).length})</span>
+            </button>
+            <button onclick="sharePost('${p.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+              <i class="fa-solid fa-share"></i><span>শেয়ার</span>
+            </button>
+          </div>
+          <div id="comments_${p.id}" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            ${(p.comments || []).map(c => `
+              <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-2.5 text-xs">
+                <div class="font-bold text-slate-900 dark:text-white">${c.authorName} <span class="font-normal text-slate-400 text-[10px]">${c.createdAt}</span></div>
+                <div class="text-slate-700 dark:text-slate-200 mt-0.5">${c.body}</div>
+                <button onclick="replyPrompt('${p.id}','${c.id}')" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-1">রিপ্লাই দিন</button>
+                ${(c.replies || []).map(r => `
+                  <div class="mt-2 ml-4 pl-2.5 border-l-2 border-emerald-500/40">
+                    <div class="font-bold text-slate-800 dark:text-slate-100">${r.authorName} <span class="font-normal text-slate-400 text-[10px]">${r.createdAt}</span></div>
+                    <div class="text-slate-600 dark:text-slate-300">${r.body}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `).join('')}
+            <div class="flex gap-2">
+              <input id="cinput_${p.id}" type="text" placeholder="মন্তব্য লিখুন..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none" />
+              <button onclick="addComment('${p.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">পাঠান</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      return `
+        ${noticeHtml}
+        <section class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-regular fa-pen-to-square text-emerald-600"></i>নতুন পোস্ট</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">সবার জন্য উন্মুক্ত</span>
+          </div>
+          <input id="postAuthor" type="text" value="${state.villagerName || ''}" placeholder="আপনার নাম (একবার লিখলেই সেভ থাকবে)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none text-slate-900 dark:text-white" />
+          <textarea id="postContent" rows="3" placeholder="চৈনপুর গ্রামের সবার সাথে আপনার খবর বা ছবি শেয়ার করুন..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none resize-none text-slate-900 dark:text-white"></textarea>
+          ${pendingPostImage ? `<div class="relative"><img src="${pendingPostImage}" class="w-full h-36 object-cover rounded-2xl"/><button onclick="pendingPostImage='';render();" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white text-xs"><i class="fa-solid fa-xmark"></i></button></div>` : ''}
+          ${pendingPostLocation ? `<div class="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 rounded-xl flex items-center justify-between"><span><i class="fa-solid fa-location-dot mr-1"></i>${pendingPostLocation}</span><button onclick="pendingPostLocation='';render();"><i class="fa-solid fa-xmark"></i></button></div>` : ''}
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i class="fa-regular fa-image"></i><span>ছবি যুক্ত করুন</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePostImage(this)" />
+            </label>
+            <button onclick="detectPlaceName()" class="py-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-crosshairs"></i><span>স্থানের নাম যোগ করুন</span>
+            </button>
+          </div>
+          <button onclick="publishPost()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition">পোস্ট প্রকাশ করুন</button>
+        </section>
+        ${postsHtml}
+      `;
+    }
+
+    function startCarousel() {
+      if ((state.notices || []).length > 1) {
+        carouselTimer = setInterval(() => {
+          currentCarouselIdx = (currentCarouselIdx + 1) % state.notices.length;
+          if (viewStack[viewStack.length - 1].page === 'home') {
+            const scrollY = window.scrollY;
+            document.getElementById('appMain').innerHTML = renderHome();
+            window.scrollTo(0, scrollY);
+          }
+        }, 3000);
+      }
+    }
+
+    async function handlePostImage(input) {
+      const f = input.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { pendingPostImage = reader.result; render(); };
+      reader.readAsDataURL(f);
+      const url = await uploadMediaToSupabase(f, (f.name.split('.').pop() || 'jpg'));
+      if (url) pendingPostImage = url;
+    }
+
+    function detectPlaceName() {
+      if (!navigator.geolocation) { pendingPostLocation = 'চৈনপুর, মুরাদনগর'; render(); return; }
+      showToast('অবস্থান শনাক্ত করা হচ্ছে...');
+      navigator.geolocation.getCurrentPosition(async pos => {
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&accept-language=bn`);
+          const d = await r.json();
+          const a = d.address || {};
+          pendingPostLocation = a.village || a.suburb || a.town || a.county || 'চৈনপুর, মুরাদনগর';
+        } catch {
+          pendingPostLocation = 'চৈনপুর, মুরাদনগর';
+        }
+        render();
+        showToast('স্থানের নাম যুক্ত হয়েছে');
+      }, () => {
+        pendingPostLocation = 'চৈনপুর, মুরাদনগর';
+        render();
+      });
+    }
+
+    async function publishPost() {
+      const author = document.getElementById('postAuthor').value.trim();
+      const content = document.getElementById('postContent').value.trim();
+      if (!author || !content) return showToast('দয়া করে নাম ও পোস্ট লিখুন');
+      state.villagerName = author;
+      const newPost = {
+        id: 'post_' + Date.now(), authorName: author, content, imageUrl: pendingPostImage,
+        locationName: pendingPostLocation, likes: 0, liked: false, createdAt: 'এইমাত্র', comments: []
+      };
+      state.posts.unshift(newPost);
+      pendingPostImage = ''; pendingPostLocation = '';
+      saveState(); render(); showToast('পোস্ট প্রকাশিত হয়েছে!');
+      if (sb) {
+        await sb.from('posts').insert({
+          author_name: newPost.authorName, content: newPost.content,
+          image_url: newPost.imageUrl, location_name: newPost.locationName, likes_count: 0
+        });
+      }
+    }
+
+    function toggleLike(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      p.liked = !p.liked;
+      p.likes = (p.likes || 0) + (p.liked ? 1 : -1);
+      saveState(); render();
+    }
+    function toggleCommentBox(id) {
+      document.getElementById('comments_' + id)?.classList.toggle('hidden');
+    }
+    function addComment(postId) {
+      const inp = document.getElementById('cinput_' + postId);
+      const body = inp?.value.trim();
+      if (!body) return;
+      const p = state.posts.find(x => x.id === postId);
+      if (!p) return;
+      p.comments = p.comments || [];
+      p.comments.push({ id: 'c_' + Date.now(), authorName: state.villagerName || 'গ্রামবাসী', body, createdAt: 'এইমাত্র', replies: [] });
+      saveState(); render();
+      document.getElementById('comments_' + postId)?.classList.remove('hidden');
+    }
+    function replyPrompt(postId, commentId) {
+      const txt = prompt('আপনার রিপ্লাই লিখুন:');
+      if (!txt) return;
+      const p = state.posts.find(x => x.id === postId);
+      const c = p?.comments.find(x => x.id === commentId);
+      if (!c) return;
+      c.replies = c.replies || [];
+      c.replies.push({ id: 'r_' + Date.now(), authorName: state.villagerName || 'গ্রামবাসী', body: txt, createdAt: 'এইমাত্র' });
+      saveState(); render();
+      document.getElementById('comments_' + postId)?.classList.remove('hidden');
+    }
+    function sharePost(id) {
+      if (navigator.share) navigator.share({ title: 'আমার গ্রাম চৈনপুর', text: 'চৈনপুর গ্রামের পোস্ট দেখুন' }).catch(() => {});
+      else showToast('লিংক কপি হয়েছে');
+    }
+
+    // --- Notices ---
+    function renderNotices() {
+      const canCreate = !!state.currentUser;
+      return `
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-bold text-lg">নোটিশ বোর্ড</h2>
+          ${canCreate ? `<button onclick="openNoticeModal()" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold">+ নতুন নোটিশ</button>` : ''}
+        </div>
+        ${state.notices.map(n => {
+          const canEdit = state.currentUser && (state.currentUser.role === 'super_admin' || state.currentUser.entityId === n.entityId);
+          return `
+            <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border ${n.isUrgent ? 'border-rose-300 dark:border-rose-800' : 'border-slate-200/70 dark:border-slate-800'} space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${n.isUrgent ? 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100'}">${n.authorName}</span>
+                <span class="text-[11px] text-slate-400">${n.createdAt}</span>
+              </div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white">${n.title} ${n.isUrgent ? '<span class="ml-1 px-2 py-0.5 text-[10px] rounded-full bg-rose-600 text-white">জরুরি</span>' : ''}</h3>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${n.body}</p>
+              ${canEdit ? `<div class="flex gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="openNoticeModal('${n.id}')" class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">এডিট</button>
+                <button onclick="deleteNotice('${n.id}')" class="px-3 py-1 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 text-xs font-semibold">ডিলিট</button>
+              </div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function openNoticeDetail(id) {
+      const n = state.notices.find(x => x.id === id);
+      if (!n) return;
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${n.isUrgent ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}">${n.isUrgent ? 'জরুরি নোটিশ' : 'নোটিশ'}</span>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <h3 class="text-lg font-bold">${n.title}</h3>
+          <p class="text-xs text-slate-500">প্রকাশক: ${n.authorName} • ${n.createdAt}</p>
+          <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">${n.body}</p>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-semibold text-sm">বন্ধ করুন</button>
+        </div>
+      `);
+    }
+
+    function openNoticeModal(id = null) {
+      const n = id ? state.notices.find(x => x.id === id) : null;
+      openModal(`
+        <h3 class="font-bold text-lg mb-3">${n ? 'নোটিশ এডিট করুন' : 'নতুন নোটিশ প্রকাশ'}</h3>
+        <div class="space-y-3">
+          <input id="nTitle" value="${n ? n.title : ''}" placeholder="নোটিশের শিরোনাম" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          <textarea id="nBody" rows="4" placeholder="বিস্তারিত লিখুন..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${n ? n.body : ''}</textarea>
+          <label class="flex items-center gap-2 text-sm font-medium">
+            <input id="nUrgent" type="checkbox" ${n && n.isUrgent ? 'checked' : ''} class="w-4 h-4 accent-rose-600" />
+            <span>এটি একটি জরুরি নোটিশ (সবার স্ক্রিনে অটো ভেসে উঠবে)</span>
+          </label>
+          <div class="flex gap-2">
+            <button onclick="saveNotice('${id || ''}')" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">সংরক্ষণ</button>
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">বাতিল</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function saveNotice(id) {
+      const title = document.getElementById('nTitle').value.trim();
+      const body = document.getElementById('nBody').value.trim();
+      const isUrgent = document.getElementById('nUrgent').checked;
+      if (!title || !body) return showToast('শিরোনাম ও বিবরণ লিখুন');
+      const u = state.currentUser;
+      if (id) {
+        const n = state.notices.find(x => x.id === id);
+        if (n) { n.title = title; n.body = body; n.isUrgent = isUrgent; }
+        logActivity(`নোটিশ এডিট: ${title}`);
+      } else {
+        const n = { id: 'n_' + Date.now(), title, body, authorName: u.displayName, authorRole: u.role, entityId: u.entityId, isUrgent, createdAt: 'এইমাত্র' };
+        state.notices.unshift(n);
+        logActivity(`নতুন নোটিশ প্রকাশ: ${title}`);
+        if (sb) {
+          await sb.from('notices').insert({ title, body, author_name: u.displayName, author_role: u.role, entity_id: u.entityId, is_urgent: isUrgent });
+        }
+      }
+      saveState(); closeModal(); render(); showToast('নোটিশ সংরক্ষিত হয়েছে');
+    }
+    function deleteNotice(id) {
+      if (!confirm('নোটিশটি ডিলিট করতে চান?')) return;
+      state.notices = state.notices.filter(x => x.id !== id);
+      logActivity('একটি নোটিশ ডিলিট করা হয়েছে');
+      saveState(); render(); showToast('নোটিশ ডিলিট হয়েছে');
+    }
+
+    // --- Organizations ---
+    function renderOrgs() {
+      const cats = ['সকল', 'রক্তদান গ্রুপ', 'সামাজিক সংগঠন', 'শিক্ষা প্রতিষ্ঠান', 'ধর্মীয় প্রতিষ্ঠান'];
+      const filtered = state.organizations.filter(o => currentOrgFilter === 'সকল' || o.category === currentOrgFilter);
+      return `
+        <h2 class="font-bold text-lg">সংগঠন ও প্রতিষ্ঠান</h2>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          ${cats.map(c => `<button onclick="currentOrgFilter='${c}';render();" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${currentOrgFilter === c ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-[#161E27] border border-slate-200 dark:border-slate-800'}">${c}</button>`).join('')}
+        </div>
+        <div class="space-y-2.5">
+          ${filtered.map(o => `
+            <div onclick="navigate('org_detail','${o.id}')" class="cursor-pointer bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center gap-3">
+              ${o.logoUrl ? `<img src="${o.logoUrl}" class="w-12 h-12 rounded-2xl object-cover shrink-0"/>` : `<div style="background:${o.themeColor}" class="w-12 h-12 rounded-2xl shrink-0 text-white font-bold flex items-center justify-center text-lg">${o.name.slice(0,1)}</div>`}
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-sm truncate">${o.name}</h3>
+                <p class="text-xs text-slate-500">${o.category}</p>
+              </div>
+              <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderOrgDetail(id) {
+      const o = state.organizations.find(x => x.id === id);
+      if (!o) return '<p>সংগঠন পাওয়া যায়নি</p>';
+      const isAdmin = state.currentUser && (state.currentUser.role === 'super_admin' || state.currentUser.entityId === o.id);
+      return `
+        <div style="background: linear-gradient(135deg, ${o.themeColor}, #0f172a)" class="rounded-3xl p-5 text-white shadow-lg space-y-3">
+          <div class="flex items-center gap-3">
+            ${o.logoUrl ? `<img src="${o.logoUrl}" class="w-16 h-16 rounded-2xl object-cover bg-white/20 border-2 border-white/50"/>` : `<div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-2xl font-bold">${o.name.slice(0,1)}</div>`}
+            <div>
+              <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold">${o.category}</span>
+              <h2 class="text-lg font-bold leading-snug mt-1">${o.name}</h2>
+            </div>
+          </div>
+          <p class="text-sm text-white/90">${o.description}</p>
+          <div class="flex gap-2">
+            <button onclick="openDirectChat('org_${o.id}','${o.name}')" class="flex-1 py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-bold"><i class="fa-regular fa-comment-dots mr-1"></i>মেসেজ পাঠান</button>
+            <a href="tel:${o.phone}" class="px-4 py-2.5 rounded-2xl bg-white/20 text-white text-xs font-bold"><i class="fa-solid fa-phone mr-1"></i>কল</a>
+          </div>
+          ${isAdmin ? `<label class="inline-flex items-center gap-1.5 text-xs bg-black/25 px-3 py-1.5 rounded-xl cursor-pointer"><i class="fa-solid fa-image"></i><span>লোগো আপলোড (থিম অটো-চেঞ্জ)</span><input type="file" accept="image/*" class="hidden" onchange="uploadEntityLogo('org','${o.id}',this)"/></label>` : ''}
+        </div>
+      `;
+    }
+
+    // --- Shops & Bazaar ---
+    function renderShops() {
+      const cats = ['সকল', 'কম্পিউটার দোকান', 'মুদি দোকান', 'হোটেল', 'চায়ের দোকান', 'মুরগির দোকান', 'সেলুন দোকান'];
+      const filtered = state.shops.filter(s => currentShopFilter === 'সকল' || s.category === currentShopFilter);
+      return `
+        <h2 class="font-bold text-lg">ডিজিটাল বাজার ও দোকান</h2>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          ${cats.map(c => `<button onclick="currentShopFilter='${c}';render();" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${currentShopFilter === c ? 'bg-sky-600 text-white' : 'bg-white dark:bg-[#161E27] border border-slate-200 dark:border-slate-800'}">${c}</button>`).join('')}
+        </div>
+        <div class="space-y-2.5">
+          ${filtered.map(s => `
+            <div onclick="navigate('shop_detail','${s.id}')" class="cursor-pointer bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 flex items-center gap-3">
+              ${s.logoUrl ? `<img src="${s.logoUrl}" class="w-12 h-12 rounded-2xl object-cover shrink-0"/>` : `<div style="background:${s.themeColor}" class="w-12 h-12 rounded-2xl shrink-0 text-white font-bold flex items-center justify-center text-lg">${s.name.slice(0,1)}</div>`}
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-sm truncate">${s.name}</h3>
+                <p class="text-xs text-slate-500">${s.category} • ${s.address}</p>
+              </div>
+              <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderShopDetail(id) {
+      const s = state.shops.find(x => x.id === id);
+      if (!s) return '<p>দোকান পাওয়া যায়নি</p>';
+      const isShopAdmin = state.currentUser && (state.currentUser.role === 'super_admin' || state.currentUser.entityId === s.id);
+      return `
+        <div style="background: linear-gradient(135deg, ${s.themeColor}, #0f172a)" class="rounded-3xl p-5 text-white shadow-lg space-y-3">
+          <div class="flex items-center gap-3">
+            ${s.logoUrl ? `<img src="${s.logoUrl}" class="w-16 h-16 rounded-2xl object-cover bg-white/20 border-2 border-white/50"/>` : `<div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-2xl font-bold">${s.name.slice(0,1)}</div>`}
+            <div>
+              <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold">${s.category}</span>
+              <h2 class="text-lg font-bold leading-snug mt-1">${s.name}</h2>
+              <p class="text-xs text-white/80">${s.ownerName} • ${s.address}</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openDirectChat('shop_${s.id}','${s.name}')" class="flex-1 py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-bold"><i class="fa-regular fa-comment-dots mr-1"></i>মেসেজ পাঠান</button>
+            <button onclick="openPaymentModal('${s.id}')" class="flex-1 py-2.5 rounded-2xl bg-emerald-500 text-white text-xs font-bold"><i class="fa-solid fa-bag-shopping mr-1"></i>অর্ডার ও পেমেন্ট</button>
+          </div>
+          ${isShopAdmin ? `<div class="flex gap-2 flex-wrap">
+            <button onclick="openPosModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-xs font-bold"><i class="fa-solid fa-receipt mr-1"></i>POS রিসিট</button>
+            <label class="inline-flex items-center gap-1.5 text-xs bg-black/25 px-3 py-1.5 rounded-xl cursor-pointer"><i class="fa-solid fa-image"></i><span>লোগো (অটো-থিম)</span><input type="file" accept="image/*" class="hidden" onchange="uploadEntityLogo('shop','${s.id}',this)"/></label>
+          </div>` : ''}
+        </div>
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <h3 class="font-bold text-sm mb-2">পণ্য ও সেবার তালিকা</h3>
+          ${(s.products || []).map(p => `
+            <div class="flex items-center justify-between py-2 border-b last:border-0 border-slate-100 dark:border-slate-800">
+              <div><div class="font-semibold text-sm">${p.name}</div><div class="text-xs text-slate-500">প্রতি ${p.unit}</div></div>
+              <div class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">৳${p.price}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function uploadEntityLogo(type, id, input) {
+      const f = input.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const list = type === 'org' ? state.organizations : state.shops;
+        const e = list.find(x => x.id === id);
+        if (!e) return;
+        e.logoUrl = reader.result;
+        extractDominantColor(reader.result, hex => {
+          e.themeColor = hex;
+          saveState(); render(); showToast('লোগো ও অটো-থিম আপডেট হয়েছে!');
+        });
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function openPaymentModal(shopId) {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      openModal(`
+        <h3 class="font-bold text-lg mb-2">অর্ডার ও পেমেন্ট</h3>
+        <p class="text-xs text-slate-500 mb-3">${s.name} • ${s.paymentInfo}</p>
+        <div class="space-y-2.5">
+          <input id="ordName" value="${state.villagerName || ''}" placeholder="আপনার নাম" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <input id="ordPhone" placeholder="মোবাইল নম্বর" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <select id="ordMethod" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+            <option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>ক্যাশ অন ডেলিভারি</option>
+          </select>
+          <input id="ordItem" placeholder="কী অর্ডার করতে চান (যেমন: মিনিকেট চাল ২ কেজি)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <input id="ordAmt" type="number" placeholder="টাকার পরিমাণ (৳)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <button onclick="submitOrder('${s.id}')" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">অর্ডার নিশ্চিত করুন</button>
+        </div>
+      `);
+    }
+    function submitOrder(shopId) {
+      const customerName = document.getElementById('ordName').value.trim();
+      const item = document.getElementById('ordItem').value.trim();
+      const total = Number(document.getElementById('ordAmt').value) || 0;
+      const paymentMethod = document.getElementById('ordMethod').value;
+      if (!customerName || !item) return showToast('তথ্য পূরণ করুন');
+      state.orders.unshift({ id: 'ORD-' + Date.now().toString().slice(-4), shopId, customerName, item, total, paymentMethod, createdAt: new Date().toLocaleString('bn-BD') });
+      saveState(); closeModal(); showToast('অর্ডার সফলভাবে পাঠানো হয়েছে!');
+    }
+
+    function openPosModal(shopId) {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      openModal(`
+        <h3 class="font-bold text-lg mb-2">POS বিল ও রিসিট</h3>
+        <div class="space-y-2.5">
+          <input id="posCust" placeholder="কাস্টমারের নাম" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"/>
+          <input id="posDesc" placeholder="পণ্য / সেবার বিবরণ" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"/>
+          <input id="posTotal" type="number" placeholder="মোট টাকা (৳)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"/>
+          <select id="posPay" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
+            <option>ক্যাশ</option><option>বিকাশ</option><option>নগদ</option><option>রকেট</option>
+          </select>
+          <button onclick="printPos('${s.name}')" class="w-full py-2.5 rounded-2xl bg-slate-900 dark:bg-emerald-600 text-white font-bold text-sm">রিসিট প্রিন্ট করুন</button>
+        </div>
+      `);
+    }
+    function printPos(shopName) {
+      const cust = document.getElementById('posCust').value || 'কাস্টমার';
+      const desc = document.getElementById('posDesc').value || 'পণ্য';
+      const total = document.getElementById('posTotal').value || '0';
+      const pay = document.getElementById('posPay').value;
+      document.getElementById('printArea').innerHTML = `
+        <div style="font-family:sans-serif;max-width:300px;margin:auto;text-align:center;border:1px dashed #333;padding:16px;">
+          <h2 style="margin:0;">${shopName}</h2>
+          <p style="font-size:12px;">আমার গ্রাম চৈনপুর • ডিজিটাল রিসিট</p><hr/>
+          <p style="text-align:left;font-size:13px;">কাস্টমার: ${cust}<br/>বিবরণ: ${desc}<br/>পেমেন্ট: ${pay}</p><hr/>
+          <h3>মোট: ৳${total}</h3>
+          <p style="font-size:11px;">ধন্যবাদ! আবার আসবেন।</p>
+        </div>`;
+      logActivity(`POS রিসিট প্রিন্ট: ৳${total}`);
+      closeModal();
+      window.print();
+    }
+
+    // --- Chat (Text + Voice + Private Threads) ---
+    function openDirectChat(threadId, label) {
+      currentChatThread = threadId;
+      navigate('chat');
+      showToast(`${label} এর সাথে চ্যাট চালু`);
+    }
+    function renderChat() {
+      document.getElementById('chatUnreadDot').classList.add('hidden');
+      const threads = [
+        { id: 'public_village', label: 'গ্রামবাসী আড্ডা' },
+        ...state.shops.map(s => ({ id: 'shop_' + s.id, label: s.name })),
+        ...state.organizations.map(o => ({ id: 'org_' + o.id, label: o.name }))
+      ];
+      if (state.currentUser && state.currentUser.role === 'super_admin') {
+        state.organizations.forEach(o => threads.push({ id: 'priv_admin_' + o.id, label: '🔒 ' + o.name }));
+        state.shops.forEach(s => threads.push({ id: 'priv_admin_' + s.id, label: '🔒 ' + s.name }));
+      }
+      const msgs = state.messages.filter(m => m.threadId === currentChatThread);
+      return `
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          ${threads.slice(0, 8).map(t => `<button onclick="currentChatThread='${t.id}';render();" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${currentChatThread === t.id ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-[#161E27] border border-slate-200 dark:border-slate-800'}">${t.label}</button>`).join('')}
+        </div>
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-3 border border-slate-200/70 dark:border-slate-800 flex flex-col h-[62vh]">
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+            ${msgs.map(m => {
+              const mine = m.senderName === (state.currentUser?.displayName || state.villagerName || 'গ্রামবাসী');
+              return `
+                <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${mine ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'}">
+                    <div class="text-[10px] font-bold opacity-75 mb-0.5">${m.senderName} • ${m.createdAt}</div>
+                    ${m.voiceUrl ? `<audio controls src="${m.voiceUrl}" class="h-8 w-48 mt-1"></audio>` : `<div>${m.textBody}</div>`}
+                  </div>
+                </div>
+              `;
+            }).join('') || '<p class="text-center text-xs text-slate-400 mt-10">এখনো কোনো মেসেজ নেই। প্রথম মেসেজ পাঠান!</p>'}
+          </div>
+          <div class="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+            <button id="recBtn" onclick="toggleVoiceRecord()" class="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-microphone"></i></button>
+            <input id="chatInput" type="text" placeholder="মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')sendChat()" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+            <button onclick="sendChat()" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-paper-plane text-sm"></i></button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function sendChat(voiceUrl = '', audioDuration = '') {
+      const inp = document.getElementById('chatInput');
+      const textBody = voiceUrl ? '' : (inp ? inp.value.trim() : '');
+      if (!textBody && !voiceUrl) return;
+      const senderName = state.currentUser ? state.currentUser.displayName : (state.villagerName || 'গ্রামবাসী');
+      const msg = {
+        id: 'm_' + Date.now(), threadId: currentChatThread, senderName,
+        senderRole: state.currentUser ? state.currentUser.role : 'public',
+        receiverId: currentChatThread, textBody, voiceUrl, audioDuration,
+        isPrivateAdmin: currentChatThread.startsWith('priv_'), createdAt: 'এইমাত্র'
+      };
+      state.messages.push(msg);
+      if (inp) inp.value = '';
+      saveState(); render();
+      if (sb) {
+        await sb.from('messages').insert({
+          thread_id: msg.threadId, sender_name: msg.senderName, sender_role: msg.senderRole,
+          receiver_id: msg.receiverId, text_body: msg.textBody, voice_url: msg.voiceUrl,
+          audio_duration: msg.audioDuration, is_private_admin: msg.isPrivateAdmin
+        });
+      }
+    }
+
+    async function toggleVoiceRecord() {
+      const btn = document.getElementById('recBtn');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        btn.className = 'w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 flex items-center justify-center shrink-0';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          let url = URL.createObjectURL(blob);
+          const remote = await uploadMediaToSupabase(blob, 'webm');
+          if (remote) url = remote;
+          sendChat(url, 'ভয়েস মেসেজ');
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        btn.className = 'w-10 h-10 rounded-full bg-rose-600 text-white animate-pulse flex items-center justify-center shrink-0';
+        showToast('রেকর্ডিং চলছে... আবার চাপলে সেন্ড হবে');
+      } catch {
+        showToast('মাইক্রোফোন অনুমতি পাওয়া যায়নি');
+      }
+    }
+
+    // --- Services / Prayer / Complaint ---
+    function renderServices() {
+      return `
+        <h2 class="font-bold text-lg">জরুরি সেবা ও রক্তদাতা</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="tel:999" class="bg-rose-600 text-white rounded-2xl p-3 text-center font-bold text-sm"><i class="fa-solid fa-phone mr-1"></i>জরুরি ৯৯৯</a>
+          <a href="tel:16163" class="bg-amber-500 text-white rounded-2xl p-3 text-center font-bold text-sm"><i class="fa-solid fa-fire-extinguisher mr-1"></i>ফায়ার সার্ভিস</a>
+        </div>
+        <div class="space-y-2 mt-2">
+          ${state.donors.map(d => `
+            <div class="bg-white dark:bg-[#161E27] rounded-2xl p-3 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 font-extrabold flex items-center justify-center">${d.group}</div>
+                <div><div class="font-bold text-sm">${d.name}</div><div class="text-xs text-slate-500">${d.area}</div></div>
+              </div>
+              <a href="tel:${d.phone}" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">কল</a>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function renderPrayer() {
+      const times = [['ফজর','৫:১০ AM'],['যোহর','১২:০৫ PM'],['আসর','৩:৫৫ PM'],['মাগরিব','৫:২০ PM'],['এশা','৬:৪৫ PM']];
+      return `<h2 class="font-bold text-lg">নামাজের সময়সূচি (চৈনপুর)</h2>
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+          ${times.map(([n,t]) => `<div class="py-3 flex justify-between font-semibold text-sm"><span>${n}</span><span class="text-emerald-600 dark:text-emerald-400">${t}</span></div>`).join('')}
+        </div>`;
+    }
+    function renderComplaint() {
+      return `<h2 class="font-bold text-lg">অভিযোগ ও পরামর্শ বক্স</h2>
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+          <textarea id="compTxt" rows="4" placeholder="রাস্তাঘাট, বিদ্যুৎ বা যেকোনো সমস্যা লিখুন..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+          <button onclick="submitComplaint()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm">অভিযোগ পাঠান</button>
+        </div>`;
+    }
+    function submitComplaint() {
+      const t = document.getElementById('compTxt').value.trim();
+      if (!t) return showToast('অভিযোগ লিখুন');
+      state.complaints.unshift({ id: Date.now(), body: t, createdAt: new Date().toLocaleString('bn-BD') });
+      saveState(); document.getElementById('compTxt').value = ''; showToast('অ্যাডমিনের কাছে অভিযোগ পাঠানো হয়েছে');
+    }
+
+    // --- Auth & Admin Panel (Zero Public Demo Credentials) ---
+    function openLoginModal() {
+      openModal(`
+        <h3 class="text-lg font-bold text-center mb-1"><span class="font-normal">আমার গ্রাম</span> <span class="brand-highlight">চৈনপুর</span></h3>
+        <p class="text-xs text-center text-slate-500 mb-4">সংগঠন, দোকান ও অ্যাডমিন লগইন</p>
+        <div class="space-y-3">
+          <input id="loginUser" placeholder="ইউজার আইডি" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <input id="loginPass" type="password" placeholder="পাসওয়ার্ড" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <button onclick="doLogin()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">লগইন করুন</button>
+          <button onclick="closeModal()" class="w-full py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">বাতিল</button>
+        </div>
+      `);
+    }
+    function doLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const acc = state.accounts.find(a => a.username === u && a.password === p);
+      if (!acc) return showToast('ইউজার আইডি বা পাসওয়ার্ড সঠিক নয়');
+      state.currentUser = { ...acc };
+      logActivity(`লগইন সম্পন্ন: ${acc.displayName}`);
+      saveState(); closeModal();
+      if (acc.mustChangePassword) openChangePassModal(true);
+      else navigate('panel');
+    }
+    function openChangePassModal(mandatory = false) {
+      openModal(`
+        <h3 class="font-bold text-lg mb-2">${mandatory ? 'প্রথমবার লগইনে পাসওয়ার্ড পরিবর্তন' : 'পাসওয়ার্ড পরিবর্তন'}</h3>
+        <div class="space-y-3">
+          <input id="newPass1" type="password" placeholder="নতুন পাসওয়ার্ড" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"/>
+          <button onclick="changePassword()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">পরিবর্তন করুন</button>
+        </div>
+      `);
+    }
+    function changePassword() {
+      const np = document.getElementById('newPass1').value.trim();
+      if (np.length < 4) return showToast('অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন');
+      const acc = state.accounts.find(a => a.username === state.currentUser.username);
+      if (acc) { acc.password = np; acc.mustChangePassword = false; }
+      state.currentUser.mustChangePassword = false;
+      logActivity('পাসওয়ার্ড পরিবর্তন করা হয়েছে');
+      saveState(); closeModal(); navigate('panel'); showToast('পাসওয়ার্ড আপডেট হয়েছে');
+    }
+    function resetUserPassword(username) {
+      const np = prompt(`${username} এর জন্য নতুন পাসওয়ার্ড লিখুন:`);
+      if (!np) return;
+      const acc = state.accounts.find(a => a.username === username);
+      if (acc) { acc.password = np; acc.mustChangePassword = true; }
+      logActivity(`পাসওয়ার্ড রিসেট করা হয়েছে: ${username}`);
+      saveState(); showToast('পাসওয়ার্ড রিসেট সফল');
+    }
+    function logout() { state.currentUser = null; saveState(); navigate('home'); showToast('লগআউট সম্পন্ন'); }
+
+    function renderPanel() {
+      const u = state.currentUser;
+      if (!u) return '<p>লগইন করুন</p>';
+      const logs = u.role === 'super_admin' ? state.activityLogs : state.activityLogs.filter(l => l.actorUsername === u.username);
+      return `
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <div><h2 class="font-bold text-lg">${u.displayName}</h2><p class="text-xs text-slate-500">রোল: ${u.role}</p></div>
+            <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950 text-rose-600 text-xs font-bold">লগআউট</button>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="openChangePassModal(false)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">পাসওয়ার্ড পরিবর্তন</button>
+            <button onclick="openNoticeModal()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ নতুন নোটিশ</button>
+          </div>
+        </div>
+        ${u.role === 'super_admin' ? `
+          <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-bold text-sm">অ্যাকাউন্ট ম্যানেজমেন্ট ও পাসওয়ার্ড রিসেট</h3>
+            ${state.accounts.filter(a => a.role !== 'super_admin').map(a => `
+              <div class="flex items-center justify-between py-2 border-b last:border-0 border-slate-100 dark:border-slate-800 text-xs">
+                <div><b>${a.displayName}</b> <span class="text-slate-400">(${a.username})</span></div>
+                <button onclick="resetUserPassword('${a.username}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">রিসেট</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        <div class="bg-white dark:bg-[#161E27] rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+          <h3 class="font-bold text-sm">অ্যাক্টিভিটি লগ</h3>
+          ${logs.slice(0, 15).map(l => `<div class="text-xs py-1.5 border-b last:border-0 border-slate-100 dark:border-slate-800 flex justify-between gap-2"><span>${l.action}</span><span class="text-slate-400 shrink-0">${l.actorUsername}</span></div>`).join('')}
+        </div>
+      `;
+    }
+
+    function openNotifications() {
+      openModal(`
+        <h3 class="font-bold text-lg mb-3">নোটিফিকেশন</h3>
+        <div class="space-y-2 text-xs">
+          ${privateNotifications.length ? privateNotifications.map(n => `<div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">${n}</div>`).join('') : '<p class="text-slate-400 text-center py-4">কোনো নতুন প্রাইভেট নোটিফিকেশন নেই।</p>'}
+        </div>
+        <button onclick="closeModal()" class="w-full mt-3 py-2 rounded-2xl bg-emerald-600 text-white text-sm font-semibold">বন্ধ করুন</button>
+      `);
+    }
+
+    // Urgent Notice Auto-Popup on Launch
+    function checkUrgentPopup() {
+      const urg = state.notices.find(n => n.isUrgent);
+      if (urg && !safeSessionGet('seen_urgent_' + urg.id)) {
+        safeSessionSet('seen_urgent_' + urg.id, '1');
+        openNoticeDetail(urg.id);
+      }
+    }
+
+    // Init
+    applyTheme();
+    render();
+    syncFromSupabase();
+    setTimeout(checkUrgentPopup, 400);
+  </script>
+</body>
+</html>
