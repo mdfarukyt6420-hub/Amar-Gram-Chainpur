@@ -29,6 +29,9 @@
   <!-- FontAwesome 6.5.1 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     body {
@@ -340,8 +343,8 @@
 
     <!-- Bottom Status Pill -->
     <div class="px-4 py-2.5 text-[11px] flex items-center justify-center gap-1.5 border-t border-black/5 dark:border-white/10 text-slate-500 dark:text-slate-400">
-      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-      <span>ডিজিটাল চৈনপুর • লোকাল স্টোরেজ সক্রিয়</span>
+      <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+      <span id="dbStatusBadge">Supabase যাচাই করা হচ্ছে...</span>
     </div>
   </aside>
 
@@ -385,6 +388,42 @@
   <div id="printArea" class="hidden"></div>
 
   <script>
+    // =========================================================================
+    // ০. Supabase ক্লায়েন্ট কনফিগারেশন ও লাইভ সিঙ্ক চেক
+    // =========================================================================
+    const SUPABASE_URL = 'https://lmsnbqzyqdnwcknoxchw.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_wddTllq2k4YqpHyHW2uD8A_Nr4DBH8w';
+    const STORAGE_BUCKET = 'chainpur-media';
+
+    let sb = null;
+    try {
+      if (window.supabase && SUPABASE_URL && SUPABASE_KEY && !SUPABASE_URL.includes('YOUR_')) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      console.warn('Supabase init failed:', e);
+    }
+
+    async function syncFromSupabase() {
+      const badge = document.getElementById('dbStatusBadge');
+      const dot = document.getElementById('dbStatusDot');
+      if (!sb) {
+        if (badge) badge.textContent = 'লোকাল স্টোরেজ সক্রিয়';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        return;
+      }
+      try {
+        const { error } = await sb.from('posts').select('id').limit(1);
+        if (error) throw error;
+        if (badge) badge.textContent = 'Supabase Connected';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+      } catch (e) {
+        console.warn('Supabase sync warning:', e.message);
+        if (badge) badge.textContent = 'লোকাল স্টোরেজ সক্রিয় (অফলাইন)';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      }
+    }
+
     // =========================================================================
     // ১. স্টোরেজ ও নিরাপদ হেল্পার
     // =========================================================================
@@ -2025,6 +2064,7 @@
     // Boot application
     applyTheme();
     render();
+    syncFromSupabase();
   </script>
 </body>
 </html>
