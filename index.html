@@ -245,6 +245,7 @@
     const DEFAULT_STATE = {
       theme: 'auto', // 'light' | 'dark' | 'auto'
       villagerName: '',
+      myPostIds: [],
       currentUser: null, // { username, role, displayName, entityId, mustChangePassword }
       accounts: [
         { username: 'admin', password: '1234', role: 'super_admin', displayName: 'সুপার অ্যাডমিন', entityId: null, mustChangePassword: true },
@@ -589,10 +590,11 @@
     }
 
     // --- Home Feed ---
-    function renderHome() {
+    function renderNoticeCarouselInner() {
       const notices = state.notices || [];
       const curN = notices[currentCarouselIdx % Math.max(1, notices.length)];
-      const noticeHtml = curN ? `
+      if (!curN) return '';
+      return `
         <div onclick="openNoticeDetail('${curN.id}')" class="cursor-pointer rounded-3xl p-4 border shadow-sm transition-all ${curN.isUrgent ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800'}">
           <div class="flex items-start gap-3">
             <div class="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-white shadow-sm ${curN.isUrgent ? 'bg-rose-600' : 'bg-amber-500'}">
@@ -611,22 +613,41 @@
           <div class="flex justify-center gap-1.5 mt-3">
             ${notices.map((_, i) => `<span class="h-1.5 rounded-full transition-all ${i === (currentCarouselIdx % notices.length) ? 'w-5 bg-emerald-600 dark:bg-emerald-400' : 'w-1.5 bg-slate-300 dark:bg-slate-600'}"></span>`).join('')}
           </div>
-        </div>` : '';
+        </div>`;
+    }
 
-      const postsHtml = state.posts.map(p => `
+    function renderHome() {
+      const noticeHtml = `<div id="noticeCarouselContainer">${renderNoticeCarouselInner()}</div>`;
+
+      const isSuperAdmin = state.currentUser && state.currentUser.role === 'super_admin';
+      const myPostIds = state.myPostIds || [];
+      const postsHtml = state.posts.map(p => {
+        const isOwner = myPostIds.includes(p.id) || (state.villagerName && p.authorName === state.villagerName);
+        const editCount = p.editCount || 0;
+        const canEdit = isSuperAdmin || (isOwner && editCount < 2);
+        const canDelete = isSuperAdmin || isOwner;
+        const editedBadge = editCount > 0 ? `<span class="text-[10px] text-slate-400">(এডিটেড ${editCount}/2)</span>` : '';
+        return `
         <article class="bg-white dark:bg-[#161E27] rounded-3xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800 space-y-3 animate-in">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm shrink-0">
               ${(p.authorName || 'গ্রা').slice(0, 1)}
             </div>
             <div class="min-w-0 flex-1">
               <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">${p.authorName}</h4>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 flex-wrap">
                 <span>${p.createdAt}</span>
+                ${editedBadge}
                 ${p.locationName ? `<span>•</span><span class="text-emerald-600 dark:text-emerald-400 font-medium"><i class="fa-solid fa-location-dot mr-0.5"></i>${p.locationName}</span>` : ''}
               </p>
             </div>
-          </div>
+            ${(canEdit || canDelete) ? `
+            <div class="flex items-center gap-1 shrink-0">
+              ${canEdit ? `<button onclick="openEditPostModal('${p.id}')" title="পোস্ট এডিট করুন" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-600 flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></button>` : ''}
+              ${canDelete ? `<button onclick="deletePost('${p.id}')" title="পোস্ট ডিলেট করুন" class="w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
+            </div>` : ''}
+          </div>`;
+      
           <p class="text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line">${p.content}</p>
           ${p.imageUrl ? `<img src="${p.imageUrl}" class="w-full max-h-80 object-cover rounded-2xl border border-slate-200 dark:border-slate-800" />` : ''}
           <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -660,7 +681,7 @@
             </div>
           </div>
         </article>
-      `).join('');
+      `; }).join('');
 
       return `
         ${noticeHtml}
@@ -693,9 +714,10 @@
         carouselTimer = setInterval(() => {
           currentCarouselIdx = (currentCarouselIdx + 1) % state.notices.length;
           if (viewStack[viewStack.length - 1].page === 'home') {
-            const scrollY = window.scrollY;
-            document.getElementById('appMain').innerHTML = renderHome();
-            window.scrollTo(0, scrollY);
+            const container = document.getElementById('noticeCarouselContainer');
+            if (container) {
+              container.innerHTML = renderNoticeCarouselInner();
+            }
           }
         }, 3000);
       }
@@ -738,9 +760,11 @@
       state.villagerName = author;
       const newPost = {
         id: 'post_' + Date.now(), authorName: author, content, imageUrl: pendingPostImage,
-        locationName: pendingPostLocation, likes: 0, liked: false, createdAt: 'এইমাত্র', comments: []
+        locationName: pendingPostLocation, likes: 0, liked: false, createdAt: 'এইমাত্র', comments: [], editCount: 0
       };
       state.posts.unshift(newPost);
+      state.myPostIds = state.myPostIds || [];
+      state.myPostIds.push(newPost.id);
       pendingPostImage = ''; pendingPostLocation = '';
       saveState(); render(); showToast('পোস্ট প্রকাশিত হয়েছে!');
       if (sb) {
@@ -748,6 +772,72 @@
           author_name: newPost.authorName, content: newPost.content,
           image_url: newPost.imageUrl, location_name: newPost.locationName, likes_count: 0
         });
+      }
+    }
+
+
+    function openEditPostModal(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      const isSuperAdmin = state.currentUser && state.currentUser.role === 'super_admin';
+      const editCount = p.editCount || 0;
+      if (!isSuperAdmin && editCount >= 2) {
+        return showToast('আপনি এই পোস্টটি সর্বোচ্চ ২ বার এডিট করেছেন');
+      }
+      const remaining = isSuperAdmin ? 'আনলিমিটেড (সুপার অ্যাডমিন)' : `বাকি আছে ${2 - editCount} বার`;
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg">পোস্ট এডিট করুন</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-xs text-slate-500">এডিট সুযোগ: <span class="font-bold text-emerald-600 dark:text-emerald-400">${remaining}</span></p>
+          <textarea id="editPostContent" rows="5" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm outline-none text-slate-900 dark:text-white">${p.content}</textarea>
+          <div class="flex gap-2">
+            <button onclick="saveEditedPost('${p.id}')" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">সংরক্ষণ করুন</button>
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">বাতিল</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function saveEditedPost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      const newContent = document.getElementById('editPostContent')?.value.trim();
+      if (!newContent) return showToast('পোস্টের লেখা খালি রাখা যাবে না');
+      const isSuperAdmin = state.currentUser && state.currentUser.role === 'super_admin';
+      if (!isSuperAdmin && (p.editCount || 0) >= 2) {
+        return showToast('সর্বোচ্চ ২ বার এডিট করা যাবে');
+      }
+      p.content = newContent;
+      p.editCount = (p.editCount || 0) + 1;
+      saveState();
+      closeModal();
+      render();
+      logActivity(`পোস্ট এডিট: ${p.authorName} (${p.editCount} বার)`);
+      showToast('পোস্ট আপডেট হয়েছে');
+      if (sb) {
+        try {
+          await sb.from('posts').update({ content: newContent }).eq('id', id);
+        } catch (e) { console.warn('Supabase update post:', e.message); }
+      }
+    }
+
+    async function deletePost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      if (!confirm('আপনি কি নিশ্চিত যে এই পোস্টটি ডিলেট করতে চান?')) return;
+      state.posts = state.posts.filter(x => x.id !== id);
+      state.myPostIds = (state.myPostIds || []).filter(x => x !== id);
+      saveState();
+      render();
+      logActivity(`পোস্ট ডিলেট: ${p.authorName}`);
+      showToast('পোস্ট ডিলেট করা হয়েছে');
+      if (sb) {
+        try {
+          await sb.from('posts').delete().eq('id', id);
+        } catch (e) { console.warn('Supabase delete post:', e.message); }
       }
     }
 
