@@ -396,7 +396,7 @@
   <script>
     const SUPABASE_CONFIG = {
       url: 'https://lmsnbqzyqdnwcknoxchw.supabase.co',
-      anonKey: 'sb_publishable_wddTllq2k4YqpHyHW2uD8A_Nr4DBH8w'
+      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxtc25icXp5cWRud2Nrbm94Y2h3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxOTgwODQsImV4cCI6MjExMzc3NDA4NH0.AoJerx4R3bJ3y6jjRBLHOwrr4-C-Yw-Twjaloaqzf3s'
     };
 
     let sb = null;
@@ -577,13 +577,6 @@
 
     function saveState() { safeSet(STORAGE_KEY, state); }
 
-    function mergeByIdKeepLocal(localList, remoteList) {
-      const map = new Map();
-      (localList || []).forEach(function (item) { if (item && item.id) map.set(String(item.id), item); });
-      (remoteList || []).forEach(function (item) { if (item && item.id) map.set(String(item.id), item); });
-      return Array.from(map.values());
-    }
-
     function isTypingInInput() {
       const active = document.activeElement;
       if (!active) return false;
@@ -699,41 +692,46 @@
         }
 
         const orgRes = await sb.from('organizations').select('*').limit(100);
-        if (!orgRes.error && Array.isArray(orgRes.data) && orgRes.data.length) {
+        if (!orgRes.error && Array.isArray(orgRes.data)) {
           const mappedOrgs = orgRes.data.map(function (r) {
-            const existing = state.organizations.find(function (o) { return String(o.id) === String(r.id); });
             return {
-              id: String(r.id), name: r.name || (existing && existing.name) || 'সংগঠন', category: r.category || (existing && existing.category) || 'সামাজিক সংগঠন',
-              themeColor: r.theme_color || (existing && existing.themeColor) || '#059669', logoUrl: r.logo_url || (existing && existing.logoUrl) || '',
-              phone: r.phone || (existing && existing.phone) || '', description: r.description || (existing && existing.description) || '',
-              members: Array.isArray(r.members) ? r.members : ((existing && existing.members) || []),
-              programs: Array.isArray(r.programs) ? r.programs : ((existing && existing.programs) || [])
+              id: String(r.id),
+              name: r.name || 'সংগঠন',
+              category: r.category || 'সামাজিক সংগঠন',
+              themeColor: r.theme_color || '#059669',
+              logoUrl: r.logo_url || '',
+              phone: r.phone || '',
+              description: r.description || '',
+              members: Array.isArray(r.members) ? r.members : [],
+              programs: Array.isArray(r.programs) ? r.programs : []
             };
           });
-          const remoteOrgIds = new Set(mappedOrgs.map(function (o) { return String(o.id); }));
-          const localOrgs = state.organizations.filter(function (o) { return !remoteOrgIds.has(String(o.id)); });
-          const nextOrgs = mergeByIdKeepLocal(localOrgs, mappedOrgs);
-          if (JSON.stringify(nextOrgs) !== JSON.stringify(state.organizations)) changed = true;
-          state.organizations = nextOrgs;
+          if (mappedOrgs.length > 0) {
+            if (JSON.stringify(mappedOrgs) !== JSON.stringify(state.organizations)) changed = true;
+            state.organizations = mappedOrgs;
+          }
         }
 
         const shopRes = await sb.from('shops').select('*').limit(100);
-        if (!shopRes.error && Array.isArray(shopRes.data) && shopRes.data.length) {
+        if (!shopRes.error && Array.isArray(shopRes.data)) {
           const mappedShops = shopRes.data.map(function (r) {
-            const existing = state.shops.find(function (s) { return String(s.id) === String(r.id); });
             return {
-              id: String(r.id), name: r.name || (existing && existing.name) || 'দোকান', category: r.category || (existing && existing.category) || 'মুদি দোকান',
-              ownerName: r.owner_name || (existing && existing.ownerName) || '', themeColor: r.theme_color || (existing && existing.themeColor) || '#0284c7',
-              logoUrl: r.logo_url || (existing && existing.logoUrl) || '', phone: r.phone || (existing && existing.phone) || '',
-              address: r.address || (existing && existing.address) || 'চৈনপুর বাজার', paymentInfo: r.payment_info || (existing && existing.paymentInfo) || '',
-              products: Array.isArray(r.products) ? r.products : ((existing && existing.products) || [])
+              id: String(r.id),
+              name: r.name || 'দোকান',
+              category: r.category || 'মুদি দোকান',
+              ownerName: r.owner_name || '',
+              themeColor: r.theme_color || '#0284c7',
+              logoUrl: r.logo_url || '',
+              phone: r.phone || '',
+              address: r.address || 'চৈনপুর বাজার',
+              paymentInfo: r.payment_info || '',
+              products: Array.isArray(r.products) ? r.products : []
             };
           });
-          const remoteShopIds = new Set(mappedShops.map(function (s) { return String(s.id); }));
-          const localShops = state.shops.filter(function (s) { return !remoteShopIds.has(String(s.id)); });
-          const nextShops = mergeByIdKeepLocal(localShops, mappedShops);
-          if (JSON.stringify(nextShops) !== JSON.stringify(state.shops)) changed = true;
-          state.shops = nextShops;
+          if (mappedShops.length > 0) {
+            if (JSON.stringify(mappedShops) !== JSON.stringify(state.shops)) changed = true;
+            state.shops = mappedShops;
+          }
         }
 
         saveState();
