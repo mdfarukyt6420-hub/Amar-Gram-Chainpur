@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>আমার গ্রাম চৈনপুর - ডিজিটাল কমিউনিটি ও সেবা</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#065f46">
+  <link rel="apple-touch-icon" href="./icon-192.png">
 
   <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -688,7 +691,7 @@
     }
 
     // =========================================================================
-    // 4. Server Sync (Posts, Notices, Messages, Finances) + Realtime + Polling
+    // 4. Server Sync (Posts, Notices, Messages, Finances, Organizations, Shops)
     // =========================================================================
     function mergeByIdKeepLocal(localList, remoteList) {
       const map = new Map();
@@ -738,8 +741,6 @@
           });
           const beforeLen = state.posts.length;
           const beforeTop = state.posts[0] ? state.posts[0].id : '';
-          state.posts = mergeByIdKeepLocal(mappedPosts, state.posts.filter(function (p) { return String(p.id).startsWith('post_'); }));
-          // Keep remote posts first, then local unsynced
           const remoteIds = new Set(mappedPosts.map(function (p) { return String(p.id); }));
           const unsyncedLocal = state.posts.filter(function (p) { return !remoteIds.has(String(p.id)); });
           state.posts = mappedPosts.concat(unsyncedLocal);
@@ -747,7 +748,7 @@
           if (state.posts.length !== beforeLen || beforeTop !== afterTop) changed = true;
         }
 
-        // 2. Notices (safe if table exists)
+        // 2. Notices
         const noticeRes = await sb.from('notices').select('*').limit(50);
         if (!noticeRes.error && Array.isArray(noticeRes.data) && noticeRes.data.length) {
           const mappedNotices = noticeRes.data.map(function (r) {
@@ -812,6 +813,57 @@
           state.finances = nextFin;
         }
 
+        // 5. Organizations (সংগঠন ও প্রতিষ্ঠান)
+        const orgRes = await sb.from('organizations').select('*').limit(100);
+        if (!orgRes.error && Array.isArray(orgRes.data) && orgRes.data.length) {
+          const mappedOrgs = orgRes.data.map(function (r) {
+            const existing = state.organizations.find(function (o) { return String(o.id) === String(r.id); });
+            return {
+              id: String(r.id),
+              name: r.name || (existing && existing.name) || 'সংগঠন',
+              category: r.category || (existing && existing.category) || 'সামাজিক সংগঠন',
+              themeColor: r.theme_color || (existing && existing.themeColor) || '#059669',
+              logoUrl: r.logo_url || (existing && existing.logoUrl) || '',
+              phone: r.phone || (existing && existing.phone) || '',
+              description: r.description || (existing && existing.description) || '',
+              members: Array.isArray(r.members) ? r.members : ((existing && existing.members) || []),
+              programs: Array.isArray(r.programs) ? r.programs : ((existing && existing.programs) || [])
+            };
+          });
+          const remoteOrgIds = new Set(mappedOrgs.map(function (o) { return String(o.id); }));
+          const localOrgs = state.organizations.filter(function (o) { return !remoteOrgIds.has(String(o.id)); });
+          const nextOrgs = mergeByIdKeepLocal(localOrgs, mappedOrgs);
+          const orgSig = function (list) { return list.map(function (x) { return x.id + '|' + x.name + '|' + x.category + '|' + x.phone; }).join(';'); };
+          if (orgSig(nextOrgs) !== orgSig(state.organizations)) changed = true;
+          state.organizations = nextOrgs;
+        }
+
+        // 6. Shops (দোকান ও ব্যবসা)
+        const shopRes = await sb.from('shops').select('*').limit(100);
+        if (!shopRes.error && Array.isArray(shopRes.data) && shopRes.data.length) {
+          const mappedShops = shopRes.data.map(function (r) {
+            const existing = state.shops.find(function (s) { return String(s.id) === String(r.id); });
+            return {
+              id: String(r.id),
+              name: r.name || (existing && existing.name) || 'দোকান',
+              category: r.category || (existing && existing.category) || 'মুদি দোকান',
+              ownerName: r.owner_name || (existing && existing.ownerName) || '',
+              themeColor: r.theme_color || (existing && existing.themeColor) || '#0284c7',
+              logoUrl: r.logo_url || (existing && existing.logoUrl) || '',
+              phone: r.phone || (existing && existing.phone) || '',
+              address: r.address || (existing && existing.address) || 'চৈনপুর বাজার',
+              paymentInfo: r.payment_info || (existing && existing.paymentInfo) || '',
+              products: Array.isArray(r.products) ? r.products : ((existing && existing.products) || [])
+            };
+          });
+          const remoteShopIds = new Set(mappedShops.map(function (s) { return String(s.id); }));
+          const localShops = state.shops.filter(function (s) { return !remoteShopIds.has(String(s.id)); });
+          const nextShops = mergeByIdKeepLocal(localShops, mappedShops);
+          const shopSig = function (list) { return list.map(function (x) { return x.id + '|' + x.name + '|' + x.ownerName + '|' + x.address; }).join(';'); };
+          if (shopSig(nextShops) !== shopSig(state.shops)) changed = true;
+          state.shops = nextShops;
+        }
+
         saveState();
 
         const badge = document.getElementById('dbStatusBadge');
@@ -841,7 +893,7 @@
           chainpurChannel = null;
         }
 
-        const tables = ['posts', 'notices', 'messages', 'finances'];
+        const tables = ['posts', 'notices', 'messages', 'finances', 'organizations', 'shops'];
         chainpurChannel = sb.channel('chainpur-live-' + Date.now());
 
         tables.forEach(function (table) {
@@ -1641,7 +1693,7 @@
     }
 
     function renderOrgDetail(id) {
-      const o = state.organizations.find(function (x) { return x.id === id; });
+      const o = state.organizations.find(function (x) { return String(x.id) === String(id); });
       if (!o) return '<p class="text-center py-8 text-slate-500">সংগঠন পাওয়া যায়নি</p>';
       const sa = isSuperAdmin();
       const canEditInternal = canManageEntity(o.id);
@@ -1812,7 +1864,7 @@
     }
 
     function renderShopDetail(id) {
-      const s = state.shops.find(function (x) { return x.id === id; });
+      const s = state.shops.find(function (x) { return String(x.id) === String(id); });
       if (!s) return '<p class="text-center py-8 text-slate-500">দোকান পাওয়া যায়নি</p>';
       const sa = isSuperAdmin();
       const canEditProducts = canManageEntity(s.id);
@@ -1912,10 +1964,10 @@
       `);
     }
 
-    function saveNewOrg() {
+    async function saveNewOrg() {
       const name = document.getElementById('newOrgName').value.trim();
       if (!name) return showToast('নাম লিখুন');
-      state.organizations.unshift({
+      const orgObj = {
         id: 'org_' + Date.now(),
         name: name,
         category: document.getElementById('newOrgCat').value,
@@ -1925,7 +1977,20 @@
         description: document.getElementById('newOrgDesc').value.trim(),
         members: [],
         programs: []
-      });
+      };
+      state.organizations.unshift(orgObj);
+      if (sb) {
+        try {
+          const { data } = await sb.from('organizations').insert([{
+            name: orgObj.name,
+            category: orgObj.category,
+            theme_color: orgObj.themeColor,
+            phone: orgObj.phone,
+            description: orgObj.description
+          }]).select().single();
+          if (data && data.id) orgObj.id = String(data.id);
+        } catch (e) { console.warn('Org insert fallback:', e); }
+      }
       logActivity('সংগঠন যুক্ত: ' + name);
       saveState();
       closeModal();
@@ -1935,7 +2000,7 @@
 
     function openEditOrgModal(id) {
       if (!isSuperAdmin()) return showToast('শুধুমাত্র সুপার অ্যাডমিন এটি করতে পারবেন');
-      const o = state.organizations.find(function (x) { return x.id === id; });
+      const o = state.organizations.find(function (x) { return String(x.id) === String(id); });
       if (!o) return;
       const cats = ['সামাজিক সংগঠন', 'রক্তদান গ্রুপ', 'শিক্ষা প্রতিষ্ঠান', 'ধর্মীয় প্রতিষ্ঠান'];
       openModal(`
@@ -1952,23 +2017,37 @@
       `);
     }
 
-    function saveEditedOrg(id) {
-      const o = state.organizations.find(function (x) { return x.id === id; });
+    async function saveEditedOrg(id) {
+      const o = state.organizations.find(function (x) { return String(x.id) === String(id); });
       if (!o) return;
       o.name = document.getElementById('editOrgName').value.trim() || o.name;
       o.category = document.getElementById('editOrgCat').value;
       o.phone = document.getElementById('editOrgPhone').value.trim();
       o.description = document.getElementById('editOrgDesc').value.trim();
+      if (sb) {
+        try {
+          await sb.from('organizations').update({
+            name: o.name,
+            category: o.category,
+            phone: o.phone,
+            description: o.description
+          }).eq('id', id);
+        } catch (e) { console.warn('Org update fallback:', e); }
+      }
+      logActivity('সংগঠন আপডেট: ' + o.name);
       saveState();
       closeModal();
       render();
       showToast('সংগঠন আপডেট হয়েছে!');
     }
 
-    function deleteOrg(id) {
+    async function deleteOrg(id) {
       if (!isSuperAdmin()) return;
-      confirmAction('সংগঠনটি রিমুভ করতে চান?', function () {
-        state.organizations = state.organizations.filter(function (x) { return x.id !== id; });
+      confirmAction('সংগঠনটি রিমুভ করতে চান?', async function () {
+        state.organizations = state.organizations.filter(function (x) { return String(x.id) !== String(id); });
+        if (sb && !String(id).startsWith('org_')) {
+          try { await sb.from('organizations').delete().eq('id', id); } catch (e) {}
+        }
         saveState();
         navigate('orgs');
         showToast('রিমুভ হয়েছে');
@@ -1990,11 +2069,11 @@
       `);
     }
 
-    function saveNewShop() {
+    async function saveNewShop() {
       const name = document.getElementById('newShopName').value.trim();
       if (!name) return showToast('নাম লিখুন');
       const phone = document.getElementById('newShopPhone').value.trim();
-      state.shops.unshift({
+      const shopObj = {
         id: 'shop_' + Date.now(),
         name: name,
         category: document.getElementById('newShopCat').value,
@@ -2005,7 +2084,22 @@
         address: document.getElementById('newShopAddr').value.trim() || 'চৈনপুর বাজার',
         paymentInfo: phone ? 'বিকাশ/নগদ: ' + phone : 'ক্যাশ',
         products: []
-      });
+      };
+      state.shops.unshift(shopObj);
+      if (sb) {
+        try {
+          const { data } = await sb.from('shops').insert([{
+            name: shopObj.name,
+            category: shopObj.category,
+            owner_name: shopObj.ownerName,
+            theme_color: shopObj.themeColor,
+            phone: shopObj.phone,
+            address: shopObj.address,
+            payment_info: shopObj.paymentInfo
+          }]).select().single();
+          if (data && data.id) shopObj.id = String(data.id);
+        } catch (e) { console.warn('Shop insert fallback:', e); }
+      }
       logActivity('দোকান যুক্ত: ' + name);
       saveState();
       closeModal();
@@ -2015,7 +2109,7 @@
 
     function openEditShopModal(id) {
       if (!isSuperAdmin()) return;
-      const s = state.shops.find(function (x) { return x.id === id; });
+      const s = state.shops.find(function (x) { return String(x.id) === String(id); });
       if (!s) return;
       const cats = ['কম্পিউটার দোকান', 'মুদি দোকান', 'হোটেল', 'চায়ের দোকান', 'মুরগির দোকান', 'সেলুন দোকান'];
       openModal(`
@@ -2033,24 +2127,39 @@
       `);
     }
 
-    function saveEditedShop(id) {
-      const s = state.shops.find(function (x) { return x.id === id; });
+    async function saveEditedShop(id) {
+      const s = state.shops.find(function (x) { return String(x.id) === String(id); });
       if (!s) return;
       s.name = document.getElementById('editShopName').value.trim() || s.name;
       s.category = document.getElementById('editShopCat').value;
       s.ownerName = document.getElementById('editShopOwner').value.trim();
       s.phone = document.getElementById('editShopPhone').value.trim();
       s.address = document.getElementById('editShopAddr').value.trim();
+      if (sb) {
+        try {
+          await sb.from('shops').update({
+            name: s.name,
+            category: s.category,
+            owner_name: s.ownerName,
+            phone: s.phone,
+            address: s.address
+          }).eq('id', id);
+        } catch (e) { console.warn('Shop update fallback:', e); }
+      }
+      logActivity('দোকান আপডেট: ' + s.name);
       saveState();
       closeModal();
       render();
       showToast('দোকান আপডেট হয়েছে!');
     }
 
-    function deleteShop(id) {
+    async function deleteShop(id) {
       if (!isSuperAdmin()) return;
-      confirmAction('দোকানটি রিমুভ করতে চান?', function () {
-        state.shops = state.shops.filter(function (x) { return x.id !== id; });
+      confirmAction('দোকানটি রিমুভ করতে চান?', async function () {
+        state.shops = state.shops.filter(function (x) { return String(x.id) !== String(id); });
+        if (sb && !String(id).startsWith('shop_')) {
+          try { await sb.from('shops').delete().eq('id', id); } catch (e) {}
+        }
         saveState();
         navigate('shops');
         showToast('রিমুভ হয়েছে');
@@ -2060,7 +2169,7 @@
     function openProductModal(shopId, prodId) {
       if (prodId === undefined) prodId = null;
       if (!canManageEntity(shopId)) return showToast('আপনার এই দোকানের অনুমতি নেই');
-      const s = state.shops.find(function (x) { return x.id === shopId; });
+      const s = state.shops.find(function (x) { return String(x.id) === String(shopId); });
       if (!s) return;
       const p = prodId ? (s.products || []).find(function (x) { return x.id === prodId; }) : null;
       openModal(`
@@ -2075,7 +2184,7 @@
     }
 
     function saveProduct(shopId, prodId) {
-      const s = state.shops.find(function (x) { return x.id === shopId; });
+      const s = state.shops.find(function (x) { return String(x.id) === String(shopId); });
       if (!s) return;
       const name = document.getElementById('prodName').value.trim();
       if (!name) return showToast('নাম লিখুন');
@@ -2097,7 +2206,7 @@
     function deleteProduct(shopId, prodId) {
       if (!canManageEntity(shopId)) return;
       confirmAction('পণ্যটি রিমুভ করতে চান?', function () {
-        const s = state.shops.find(function (x) { return x.id === shopId; });
+        const s = state.shops.find(function (x) { return String(x.id) === String(shopId); });
         if (!s) return;
         s.products = (s.products || []).filter(function (x) { return x.id !== prodId; });
         saveState();
@@ -2163,7 +2272,7 @@
     function openMemberModal(orgId, memId) {
       if (memId === undefined) memId = null;
       if (!canManageEntity(orgId)) return showToast('অনুমতি নেই');
-      const o = state.organizations.find(function (x) { return x.id === orgId; });
+      const o = state.organizations.find(function (x) { return String(x.id) === String(orgId); });
       if (!o) return;
       const m = memId ? (o.members || []).find(function (x) { return x.id === memId; }) : null;
       const lbl = o.category === 'শিক্ষা প্রতিষ্ঠান' ? 'শিক্ষক' : 'সদস্য';
@@ -2180,7 +2289,7 @@
     }
 
     async function saveMember(orgId, memId) {
-      const o = state.organizations.find(function (x) { return x.id === orgId; });
+      const o = state.organizations.find(function (x) { return String(x.id) === String(orgId); });
       if (!o) return;
       const name = document.getElementById('memName').value.trim();
       if (!name) return showToast('নাম লিখুন');
@@ -2208,7 +2317,7 @@
     function deleteMember(orgId, memId) {
       if (!canManageEntity(orgId)) return;
       confirmAction('সদস্য/শিক্ষক রিমুভ করতে চান?', function () {
-        const o = state.organizations.find(function (x) { return x.id === orgId; });
+        const o = state.organizations.find(function (x) { return String(x.id) === String(orgId); });
         if (!o) return;
         o.members = (o.members || []).filter(function (x) { return x.id !== memId; });
         saveState();
@@ -2220,7 +2329,7 @@
     function openProgramModal(orgId, prgId) {
       if (prgId === undefined) prgId = null;
       if (!canManageEntity(orgId)) return showToast('অনুমতি নেই');
-      const o = state.organizations.find(function (x) { return x.id === orgId; });
+      const o = state.organizations.find(function (x) { return String(x.id) === String(orgId); });
       if (!o) return;
       const pr = prgId ? (o.programs || []).find(function (x) { return x.id === prgId; }) : null;
       openModal(`
@@ -2236,7 +2345,7 @@
     }
 
     async function saveProgram(orgId, prgId) {
-      const o = state.organizations.find(function (x) { return x.id === orgId; });
+      const o = state.organizations.find(function (x) { return String(x.id) === String(orgId); });
       if (!o) return;
       const title = document.getElementById('prgTitle').value.trim();
       if (!title) return showToast('শিরোনাম লিখুন');
@@ -2264,7 +2373,7 @@
     function deleteProgram(orgId, prgId) {
       if (!canManageEntity(orgId)) return;
       confirmAction('প্রোগ্রামটি রিমুভ করতে চান?', function () {
-        const o = state.organizations.find(function (x) { return x.id === orgId; });
+        const o = state.organizations.find(function (x) { return String(x.id) === String(orgId); });
         if (!o) return;
         o.programs = (o.programs || []).filter(function (x) { return x.id !== prgId; });
         saveState();
@@ -2280,7 +2389,7 @@
       const reader = new FileReader();
       reader.onload = function () {
         const list = type === 'org' ? state.organizations : state.shops;
-        const e = list.find(function (x) { return x.id === id; });
+        const e = list.find(function (x) { return String(x.id) === String(id); });
         if (!e) return;
         e.logoUrl = reader.result;
         extractDominantColor(reader.result, function (hex) {
@@ -2294,7 +2403,7 @@
     }
 
     function openPaymentModal(shopId) {
-      const s = state.shops.find(function (x) { return x.id === shopId; });
+      const s = state.shops.find(function (x) { return String(x.id) === String(shopId); });
       if (!s) return;
       openModal(`
         <div class="space-y-3">
@@ -2326,7 +2435,7 @@
     }
 
     function openPosModal(shopId) {
-      const s = state.shops.find(function (x) { return x.id === shopId; });
+      const s = state.shops.find(function (x) { return String(x.id) === String(shopId); });
       if (!s) return;
       const safeName = escapeHtml(s.name).replace(/'/g, '');
       openModal(`
@@ -2430,7 +2539,6 @@
       if (sb) {
         try {
           await sb.from('finances').insert([{
-            id: finId,
             entity_id: entityId,
             entity_type: entityType,
             category: category,
@@ -2914,6 +3022,13 @@
     syncFromSupabase(true);
     startRealtimeSync();
     startPollingFallback();
+
+    // Service Worker Registration (PWA Install)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>
