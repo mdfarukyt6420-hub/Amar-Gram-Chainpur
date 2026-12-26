@@ -40,9 +40,8 @@
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .dark body {
-      background-color: #000000;
-    }
+    .dark body { background-color: #000000; }
+
     .brand-highlight {
       font-family: 'Baloo Da 2', 'Hind Siliguri', sans-serif;
       font-weight: 800;
@@ -65,23 +64,22 @@
       -webkit-backdrop-filter: blur(28px) saturate(180%);
     }
     .ios-drawer {
-      background: rgba(242, 242, 247, 0.88);
+      background: rgba(242, 242, 247, 0.9);
       backdrop-filter: blur(36px) saturate(190%);
       -webkit-backdrop-filter: blur(36px) saturate(190%);
       transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
     }
-    .dark .ios-drawer {
-      background: rgba(18, 18, 20, 0.88);
-    }
+    .dark .ios-drawer { background: rgba(18, 18, 20, 0.9); }
+
     .ios-group {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border-radius: 18px;
       overflow: hidden;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
       border: 0.5px solid rgba(60, 60, 67, 0.12);
     }
     .dark .ios-group {
-      background: rgba(28, 28, 30, 0.94);
+      background: rgba(28, 28, 30, 0.95);
       border: 0.5px solid rgba(255, 255, 255, 0.1);
     }
     .ios-row {
@@ -96,9 +94,7 @@
       position: relative;
       transition: background-color 0.15s ease;
     }
-    .ios-row:active {
-      background-color: rgba(120, 120, 128, 0.16);
-    }
+    .ios-row:active { background-color: rgba(120, 120, 128, 0.16); }
     .ios-row + .ios-row::before {
       content: "";
       position: absolute;
@@ -108,9 +104,8 @@
       height: 0.5px;
       background: rgba(60, 60, 67, 0.14);
     }
-    .dark .ios-row + .ios-row::before {
-      background: rgba(255, 255, 255, 0.12);
-    }
+    .dark .ios-row + .ios-row::before { background: rgba(255, 255, 255, 0.12); }
+
     .ios-icon-box {
       width: 28px;
       height: 28px;
@@ -128,8 +123,24 @@
       font-size: 11px;
       color: rgba(60, 60, 67, 0.35);
     }
-    .dark .ios-row-chevron {
-      color: rgba(235, 235, 245, 0.35);
+    .dark .ios-row-chevron { color: rgba(235, 235, 245, 0.35); }
+
+    /* Touch-Friendly Swipeable Auto Notice Carousel */
+    #noticeTrack {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      touch-action: pan-y pinch-zoom;
+      -webkit-overflow-scrolling: touch;
+      gap: 10px;
+    }
+    #noticeTrack::-webkit-scrollbar { display: none; }
+    #noticeTrack { -ms-overflow-style: none; scrollbar-width: none; }
+    .notice-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
     }
 
     @keyframes fadeSlideUp {
@@ -193,7 +204,6 @@
   <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[4px] transition-opacity"></div>
   <aside id="sidebarDrawer" class="ios-drawer fixed top-2 bottom-2 left-2 z-50 w-[300px] max-w-[85vw] rounded-[28px] border border-white/60 dark:border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.3)] transform -translate-x-[110%] flex flex-col overflow-hidden">
 
-    <!-- Sidebar Header -->
     <div class="px-4 pt-4 pb-3 flex items-center justify-between border-b border-black/5 dark:border-white/10">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md font-extrabold text-lg">চ</div>
@@ -209,9 +219,7 @@
       </button>
     </div>
 
-    <!-- Scrollable iOS Inset Grouped Navigation -->
     <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3 space-y-4">
-
       <div>
         <p class="px-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">মূল পাতা</p>
         <div class="ios-group">
@@ -341,7 +349,6 @@
       </button>
     </div>
 
-    <!-- Bottom Status Pill -->
     <div class="px-4 py-2.5 text-[11px] flex items-center justify-center gap-1.5 border-t border-black/5 dark:border-white/10 text-slate-500 dark:text-slate-400">
       <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
       <span id="dbStatusBadge">লোকাল স্টোরেজ সক্রিয়</span>
@@ -389,7 +396,7 @@
 
   <script>
     // =========================================================================
-    // 0. Supabase Configuration & Safe Realtime Sync
+    // 0. Supabase Configuration, Realtime Sync & 5s Polling Fallback
     // =========================================================================
     const SUPABASE_CONFIG = {
       url: 'https://lmsnbqzyqdnwcknoxchw.supabase.co',
@@ -397,6 +404,11 @@
     };
 
     let sb = null;
+    let chainpurChannel = null;
+    let realtimeDebounceTimer = null;
+    let pollTimer = null;
+    let isSyncing = false;
+
     try {
       if (
         window.supabase &&
@@ -405,6 +417,7 @@
         !SUPABASE_CONFIG.url.includes('YOUR_')
       ) {
         sb = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+        window.sb = sb;
       }
     } catch (err) {
       console.warn('Supabase initialization skipped:', err);
@@ -422,58 +435,10 @@
       }
     }
 
-    async function syncFromSupabase() {
-      if (!sb) {
-        setDbStatus('লোকাল স্টোরেজ সক্রিয়', false);
-        return;
-      }
-      try {
-        const { error } = await sb.from('posts').select('id').limit(1);
-        if (error) throw error;
-        const badge = document.getElementById('dbStatusBadge');
-        if (badge && badge.textContent !== 'Supabase Live Sync চালু') {
-          setDbStatus('Supabase Connected', true);
-        }
-      } catch (err) {
-        console.warn('Supabase sync offline/fallback:', err);
-        setDbStatus('লোকাল স্টোরেজ সক্রিয়', false);
-      }
-    }
-
-    function startRealtimeSync() {
-      if (!sb) {
-        setDbStatus('লোকাল স্টোরেজ সক্রিয়', false);
-        return;
-      }
-      try {
-        sb.channel('chainpur-live-updates')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, function () {
-            syncFromSupabase();
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'notices' }, function () {
-            syncFromSupabase();
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function () {
-            syncFromSupabase();
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'finances' }, function () {
-            syncFromSupabase();
-          })
-          .subscribe(function (status) {
-            if (status === 'SUBSCRIBED') {
-              setDbStatus('Supabase Live Sync চালু', true);
-            }
-          });
-      } catch (err) {
-        console.warn('Realtime sync skipped:', err);
-        setDbStatus('লোকাল স্টোরেজ সক্রিয়', false);
-      }
-    }
-
     // =========================================================================
     // 1. Storage & Safe Helpers
     // =========================================================================
-    const STORAGE_KEY = 'chainpur_ios_clean_v2';
+    const STORAGE_KEY = 'chainpur_ios_clean_v3';
 
     function safeGet(k, fallback) {
       try {
@@ -723,7 +688,206 @@
     }
 
     // =========================================================================
-    // 4. Navigation, Theme & Media Utilities
+    // 4. Server Sync (Posts, Notices, Messages, Finances) + Realtime + Polling
+    // =========================================================================
+    function mergeByIdKeepLocal(localList, remoteList) {
+      const map = new Map();
+      (localList || []).forEach(function (item) {
+        if (item && item.id) map.set(String(item.id), item);
+      });
+      (remoteList || []).forEach(function (item) {
+        if (item && item.id) map.set(String(item.id), item);
+      });
+      return Array.from(map.values());
+    }
+
+    function isTypingInInput() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = active.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    }
+
+    async function syncFromSupabase(forceRender) {
+      if (!sb || isSyncing) {
+        if (!sb) setDbStatus('লোকাল স্টোরেজ সক্রিয়', false);
+        return;
+      }
+      isSyncing = true;
+      let changed = false;
+
+      try {
+        // 1. Posts
+        const postRes = await sb.from('posts').select('*').order('created_at', { ascending: false }).limit(50);
+        if (!postRes.error && Array.isArray(postRes.data)) {
+          const mappedPosts = postRes.data.map(function (r) {
+            const existing = state.posts.find(function (p) { return String(p.id) === String(r.id); });
+            return {
+              id: String(r.id),
+              authorName: r.author_name || (existing && existing.authorName) || 'গ্রামবাসী',
+              authorAvatar: (existing && existing.authorAvatar) || '',
+              content: r.content || '',
+              imageUrl: r.image_url || '',
+              locationName: r.location_name || '',
+              likes: existing ? existing.likes : 0,
+              liked: existing ? existing.liked : false,
+              createdAt: r.created_at ? new Date(r.created_at).toLocaleString('bn-BD') : 'সার্ভার',
+              editCount: existing ? existing.editCount : 0,
+              comments: existing ? existing.comments : []
+            };
+          });
+          const beforeLen = state.posts.length;
+          const beforeTop = state.posts[0] ? state.posts[0].id : '';
+          state.posts = mergeByIdKeepLocal(mappedPosts, state.posts.filter(function (p) { return String(p.id).startsWith('post_'); }));
+          // Keep remote posts first, then local unsynced
+          const remoteIds = new Set(mappedPosts.map(function (p) { return String(p.id); }));
+          const unsyncedLocal = state.posts.filter(function (p) { return !remoteIds.has(String(p.id)); });
+          state.posts = mappedPosts.concat(unsyncedLocal);
+          const afterTop = state.posts[0] ? state.posts[0].id : '';
+          if (state.posts.length !== beforeLen || beforeTop !== afterTop) changed = true;
+        }
+
+        // 2. Notices (safe if table exists)
+        const noticeRes = await sb.from('notices').select('*').limit(50);
+        if (!noticeRes.error && Array.isArray(noticeRes.data) && noticeRes.data.length) {
+          const mappedNotices = noticeRes.data.map(function (r) {
+            return {
+              id: String(r.id),
+              title: r.title || 'নোটিশ',
+              body: r.body || '',
+              authorName: r.author_name || 'চৈনপুর',
+              authorRole: r.author_role || 'org',
+              entityId: r.entity_id || null,
+              isUrgent: Boolean(r.is_urgent),
+              createdAt: r.created_at ? new Date(r.created_at).toLocaleString('bn-BD') : 'সার্ভার'
+            };
+          });
+          const remoteIds = new Set(mappedNotices.map(function (n) { return String(n.id); }));
+          const unsyncedLocal = state.notices.filter(function (n) { return !remoteIds.has(String(n.id)); });
+          const nextNotices = mappedNotices.concat(unsyncedLocal);
+          if (JSON.stringify(nextNotices.map(function (x) { return x.id; })) !== JSON.stringify(state.notices.map(function (x) { return x.id; }))) {
+            changed = true;
+          }
+          state.notices = nextNotices;
+        }
+
+        // 3. Messages
+        const msgRes = await sb.from('messages').select('*').limit(100);
+        if (!msgRes.error && Array.isArray(msgRes.data) && msgRes.data.length) {
+          const mappedMsgs = msgRes.data.map(function (r) {
+            return {
+              id: String(r.id),
+              threadId: r.thread_id || 'public_village',
+              senderName: r.sender_name || 'গ্রামবাসী',
+              textBody: r.text_body || '',
+              createdAt: r.created_at ? new Date(r.created_at).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) : 'সার্ভার'
+            };
+          });
+          const remoteIds = new Set(mappedMsgs.map(function (m) { return String(m.id); }));
+          const unsyncedLocal = state.messages.filter(function (m) { return !remoteIds.has(String(m.id)); });
+          const nextMsgs = mappedMsgs.concat(unsyncedLocal);
+          if (nextMsgs.length !== state.messages.length) changed = true;
+          state.messages = nextMsgs;
+        }
+
+        // 4. Finances
+        const finRes = await sb.from('finances').select('*').limit(200);
+        if (!finRes.error && Array.isArray(finRes.data) && finRes.data.length) {
+          const mappedFin = finRes.data.map(function (r) {
+            return {
+              id: String(r.id),
+              entityId: r.entity_id || 'alfalah',
+              entityType: r.entity_type || 'org',
+              category: r.category || 'আয়',
+              project: r.project || 'সাধারণ',
+              amount: Number(r.amount || 0),
+              date: r.date || new Date().toISOString().slice(0, 10),
+              note: r.note || ''
+            };
+          });
+          const remoteIds = new Set(mappedFin.map(function (f) { return String(f.id); }));
+          const unsyncedLocal = state.finances.filter(function (f) { return !remoteIds.has(String(f.id)); });
+          const nextFin = mappedFin.concat(unsyncedLocal);
+          if (nextFin.length !== state.finances.length) changed = true;
+          state.finances = nextFin;
+        }
+
+        saveState();
+
+        const badge = document.getElementById('dbStatusBadge');
+        if (!badge || badge.textContent !== 'Supabase Live Sync চালু') {
+          setDbStatus('Supabase Connected', true);
+        }
+
+        if ((changed || forceRender) && !isTypingInInput() && document.getElementById('modalRoot').classList.contains('hidden')) {
+          render();
+        }
+      } catch (err) {
+        console.warn('Supabase sync fallback:', err);
+        setDbStatus('লোকাল স্টোরেজ সক্রিয়', false);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function startRealtimeSync() {
+      if (!sb) {
+        setDbStatus('লোকাল স্টোরেজ সক্রিয়', false);
+        return;
+      }
+      try {
+        if (chainpurChannel) {
+          await sb.removeChannel(chainpurChannel);
+          chainpurChannel = null;
+        }
+
+        const tables = ['posts', 'notices', 'messages', 'finances'];
+        chainpurChannel = sb.channel('chainpur-live-' + Date.now());
+
+        tables.forEach(function (table) {
+          chainpurChannel.on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: table },
+            function () {
+              clearTimeout(realtimeDebounceTimer);
+              realtimeDebounceTimer = setTimeout(function () {
+                syncFromSupabase(true);
+              }, 150);
+            }
+          );
+        });
+
+        chainpurChannel.subscribe(function (status) {
+          if (status === 'SUBSCRIBED') {
+            setDbStatus('Supabase Live Sync চালু', true);
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            setDbStatus('Auto-Poll সিঙ্ক সক্রিয়', true);
+          }
+        });
+      } catch (err) {
+        console.warn('Realtime subscribe fallback:', err);
+        setDbStatus('Auto-Poll সিঙ্ক সক্রিয়', true);
+      }
+    }
+
+    function startPollingFallback() {
+      clearInterval(pollTimer);
+      pollTimer = setInterval(function () {
+        if (document.visibilityState === 'visible' && sb) {
+          syncFromSupabase(false);
+        }
+      }, 5000);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && sb) {
+        syncFromSupabase(false);
+        startRealtimeSync();
+      }
+    });
+
+    // =========================================================================
+    // 5. Navigation, Theme & Media Utilities
     // =========================================================================
     let viewStack = [{ page: 'home', param: null }];
     let currentOrgFilter = 'সকল';
@@ -731,6 +895,8 @@
     let currentChatThread = 'public_village';
     let currentCarouselIdx = 0;
     let carouselTimer = null;
+    let carouselPauseTimeout = null;
+    let isCarouselTouching = false;
     let pendingPostImage = '';
     let pendingPostLocation = '';
 
@@ -911,7 +1077,7 @@
     }
 
     // =========================================================================
-    // 5. Main Renderer
+    // 6. Main Renderer & Swipeable Notice Carousel
     // =========================================================================
     function render() {
       const cur = viewStack[viewStack.length - 1];
@@ -927,7 +1093,7 @@
       });
 
       clearInterval(carouselTimer);
-      if (cur.page === 'home') { main.innerHTML = renderHome(); startCarousel(); }
+      if (cur.page === 'home') { main.innerHTML = renderHome(); initSwipeableCarousel(); }
       else if (cur.page === 'notices') main.innerHTML = renderNotices();
       else if (cur.page === 'orgs') main.innerHTML = renderOrgs();
       else if (cur.page === 'org_detail') main.innerHTML = renderOrgDetail(cur.param);
@@ -941,34 +1107,119 @@
       updateAuthUI();
     }
 
-    // --- Home Feed ---
-    function renderNoticeCarouselInner() {
+    function renderNoticeCarouselSection() {
       const notices = state.notices || [];
       if (!notices.length) return '';
-      const curN = notices[currentCarouselIdx % notices.length];
       return `
-        <div onclick="openNoticeDetail('${curN.id}')" class="cursor-pointer rounded-[22px] p-4 border shadow-sm transition-all ${curN.isUrgent ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800'}">
-          <div class="flex items-start gap-3">
-            <div class="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-white shadow-sm ${curN.isUrgent ? 'bg-gradient-to-br from-rose-500 to-red-600' : 'bg-gradient-to-br from-amber-400 to-orange-500'}">
-              <i class="fa-solid ${curN.isUrgent ? 'fa-triangle-exclamation' : 'fa-bullhorn'} text-lg"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${curN.isUrgent ? 'bg-rose-200 text-rose-900' : 'bg-amber-200 text-amber-900'}">${escapeHtml(curN.authorName)}</span>
-                ${curN.isUrgent ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">জরুরি</span>' : ''}
-              </div>
-              <h3 class="font-bold text-slate-900 dark:text-white text-sm leading-snug">${escapeHtml(curN.title)}</h3>
-              <p class="text-xs text-slate-700 dark:text-slate-300 line-clamp-1 mt-0.5">${escapeHtml(curN.body)}</p>
-            </div>
-            <i class="fa-solid fa-chevron-right text-slate-400 self-center text-xs"></i>
-          </div>
-          <div class="flex justify-center gap-1.5 mt-3">
-            ${notices.map(function (_, i) {
-              return `<span class="h-1.5 rounded-full transition-all ${i === (currentCarouselIdx % notices.length) ? 'w-5 bg-emerald-600' : 'w-1.5 bg-slate-300 dark:bg-slate-600'}"></span>`;
+        <section class="relative space-y-2">
+          <div id="noticeTrack" class="no-scrollbar">
+            ${notices.map(function (n) {
+              return `
+                <div onclick="openNoticeDetail('${n.id}')" class="notice-slide cursor-pointer rounded-[22px] p-4 border shadow-sm relative overflow-hidden ${n.isUrgent ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800' : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800'}">
+                  <div class="pointer-events-none flex items-start gap-3">
+                    <div class="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-white shadow-sm ${n.isUrgent ? 'bg-gradient-to-br from-rose-500 to-red-600' : 'bg-gradient-to-br from-amber-400 to-orange-500'}">
+                      <i class="fa-solid ${n.isUrgent ? 'fa-triangle-exclamation' : 'fa-bullhorn'} text-lg"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${n.isUrgent ? 'bg-rose-200 text-rose-900' : 'bg-amber-200 text-amber-900'}">${escapeHtml(n.authorName)}</span>
+                        ${n.isUrgent ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">জরুরি</span>' : ''}
+                      </div>
+                      <h3 class="font-bold text-slate-900 dark:text-white text-sm leading-snug">${escapeHtml(n.title)}</h3>
+                      <p class="text-xs text-slate-700 dark:text-slate-300 line-clamp-1 mt-0.5">${escapeHtml(n.body)}</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-400 self-center text-xs"></i>
+                  </div>
+                </div>
+              `;
             }).join('')}
           </div>
-        </div>
+          ${notices.length > 1 ? `
+            <div class="flex items-center justify-between px-1">
+              <button onclick="stepCarousel(-1)" aria-label="আগের নোটিশ" class="w-7 h-7 rounded-full bg-white/90 dark:bg-[#1C1C1E] border border-black/10 dark:border-white/10 text-xs flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-chevron-left"></i></button>
+              <div id="carouselDots" class="flex justify-center gap-1.5">
+                ${notices.map(function (_, i) {
+                  return `<button onclick="scrollCarouselTo(${i})" aria-label="নোটিশ ${i + 1}" class="h-1.5 rounded-full transition-all ${i === (currentCarouselIdx % notices.length) ? 'w-5 bg-emerald-600' : 'w-1.5 bg-slate-300 dark:bg-slate-600'}"></button>`;
+                }).join('')}
+              </div>
+              <button onclick="stepCarousel(1)" aria-label="পরের নোটিশ" class="w-7 h-7 rounded-full bg-white/90 dark:bg-[#1C1C1E] border border-black/10 dark:border-white/10 text-xs flex items-center justify-center active:scale-90 transition"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          ` : ''}
+        </section>
       `;
+    }
+
+    function updateCarouselDots() {
+      const dots = document.querySelectorAll('#carouselDots button');
+      const total = (state.notices || []).length;
+      if (!dots.length || !total) return;
+      const activeIdx = currentCarouselIdx % total;
+      dots.forEach(function (d, i) {
+        d.className = 'h-1.5 rounded-full transition-all ' + (i === activeIdx ? 'w-5 bg-emerald-600' : 'w-1.5 bg-slate-300 dark:bg-slate-600');
+      });
+    }
+
+    function scrollCarouselTo(idx) {
+      const track = document.getElementById('noticeTrack');
+      const total = (state.notices || []).length;
+      if (!track || !total) return;
+      currentCarouselIdx = ((idx % total) + total) % total;
+      track.scrollTo({ left: currentCarouselIdx * track.clientWidth, behavior: 'smooth' });
+      updateCarouselDots();
+    }
+
+    function stepCarousel(delta) {
+      pauseCarouselTemporarily();
+      scrollCarouselTo(currentCarouselIdx + delta);
+    }
+
+    function pauseCarouselTemporarily() {
+      clearInterval(carouselTimer);
+      clearTimeout(carouselPauseTimeout);
+      carouselPauseTimeout = setTimeout(function () {
+        startAutoCarousel();
+      }, 4500);
+    }
+
+    function startAutoCarousel() {
+      clearInterval(carouselTimer);
+      const total = (state.notices || []).length;
+      if (total <= 1) return;
+      carouselTimer = setInterval(function () {
+        if (isCarouselTouching) return;
+        scrollCarouselTo(currentCarouselIdx + 1);
+      }, 4200);
+    }
+
+    function initSwipeableCarousel() {
+      const track = document.getElementById('noticeTrack');
+      if (!track) return;
+
+      const onTouchStart = function () {
+        isCarouselTouching = true;
+        clearInterval(carouselTimer);
+        clearTimeout(carouselPauseTimeout);
+      };
+      const onTouchEnd = function () {
+        isCarouselTouching = false;
+        pauseCarouselTemporarily();
+      };
+      const onScroll = function () {
+        if (!track.clientWidth) return;
+        const idx = Math.round(track.scrollLeft / track.clientWidth);
+        if (idx !== currentCarouselIdx && idx >= 0 && idx < (state.notices || []).length) {
+          currentCarouselIdx = idx;
+          updateCarouselDots();
+        }
+      };
+
+      track.addEventListener('touchstart', onTouchStart, { passive: true });
+      track.addEventListener('touchend', onTouchEnd, { passive: true });
+      track.addEventListener('pointerdown', onTouchStart, { passive: true });
+      track.addEventListener('pointerup', onTouchEnd, { passive: true });
+      track.addEventListener('scroll', onScroll, { passive: true });
+
+      startAutoCarousel();
     }
 
     function renderHome() {
@@ -1030,7 +1281,7 @@
       }).join('');
 
       return `
-        <div id="noticeCarouselContainer">${renderNoticeCarouselInner()}</div>
+        ${renderNoticeCarouselSection()}
         <section class="bg-white dark:bg-[#1C1C1E] rounded-[22px] p-4 shadow-sm border border-black/5 dark:border-white/10 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="font-bold flex items-center gap-2"><i class="fa-regular fa-pen-to-square text-emerald-600"></i>নতুন পোস্ট</h2>
@@ -1054,18 +1305,6 @@
         </section>
         ${postsHtml}
       `;
-    }
-
-    function startCarousel() {
-      if ((state.notices || []).length > 1) {
-        carouselTimer = setInterval(function () {
-          currentCarouselIdx = (currentCarouselIdx + 1) % state.notices.length;
-          if (viewStack[viewStack.length - 1].page === 'home') {
-            const c = document.getElementById('noticeCarouselContainer');
-            if (c) c.innerHTML = renderNoticeCarouselInner();
-          }
-        }, 3200);
-      }
     }
 
     async function handlePostImage(input) {
@@ -1114,14 +1353,17 @@
       state.myPostIds.push(newPost.id);
       if (sb) {
         try {
-          await sb.from('posts').insert([{
+          const { data, error } = await sb.from('posts').insert([{
             author_name: author,
             content: content,
             image_url: pendingPostImage || null,
             location_name: pendingPostLocation || null
-          }]);
+          }]).select().single();
+          if (!error && data && data.id) {
+            newPost.id = String(data.id);
+          }
         } catch (err) {
-          console.warn('Supabase post insert fallback to localStorage:', err);
+          console.warn('Supabase post insert fallback:', err);
         }
       }
       pendingPostImage = '';
@@ -1132,7 +1374,7 @@
     }
 
     function openEditPostModal(id) {
-      const p = state.posts.find(function (x) { return x.id === id; });
+      const p = state.posts.find(function (x) { return String(x.id) === String(id); });
       if (!p) return;
       openModal(`
         <div class="space-y-3">
@@ -1143,21 +1385,27 @@
       `);
     }
 
-    function saveEditedPost(id) {
-      const p = state.posts.find(function (x) { return x.id === id; });
+    async function saveEditedPost(id) {
+      const p = state.posts.find(function (x) { return String(x.id) === String(id); });
       if (!p) return;
       const val = document.getElementById('editPostContent').value.trim();
       p.content = val || p.content;
       p.editCount = (p.editCount || 0) + 1;
+      if (sb && !String(p.id).startsWith('post_')) {
+        try { await sb.from('posts').update({ content: p.content }).eq('id', p.id); } catch (e) {}
+      }
       saveState();
       closeModal();
       render();
       showToast('পোস্ট আপডেট হয়েছে');
     }
 
-    function deletePost(id) {
-      confirmAction('পোস্টটি ডিলেট করতে চান?', function () {
-        state.posts = state.posts.filter(function (x) { return x.id !== id; });
+    async function deletePost(id) {
+      confirmAction('পোস্টটি ডিলিট করতে চান?', async function () {
+        state.posts = state.posts.filter(function (x) { return String(x.id) !== String(id); });
+        if (sb && !String(id).startsWith('post_')) {
+          try { await sb.from('posts').delete().eq('id', id); } catch (e) {}
+        }
         saveState();
         render();
         showToast('পোস্ট ডিলেট হয়েছে');
@@ -1165,7 +1413,7 @@
     }
 
     function toggleLike(id) {
-      const p = state.posts.find(function (x) { return x.id === id; });
+      const p = state.posts.find(function (x) { return String(x.id) === String(id); });
       if (!p) return;
       p.liked = !p.liked;
       p.likes = (p.likes || 0) + (p.liked ? 1 : -1);
@@ -1182,7 +1430,7 @@
       const inp = document.getElementById('cinput_' + postId);
       const body = inp ? inp.value.trim() : '';
       if (!body) return;
-      const p = state.posts.find(function (x) { return x.id === postId; });
+      const p = state.posts.find(function (x) { return String(x.id) === String(postId); });
       if (!p) return;
       p.comments = p.comments || [];
       p.comments.push({
@@ -1212,8 +1460,8 @@
       const inp = document.getElementById('replyInp');
       const body = inp ? inp.value.trim() : '';
       if (!body) return;
-      const p = state.posts.find(function (x) { return x.id === postId; });
-      const c = p && p.comments ? p.comments.find(function (x) { return x.id === commentId; }) : null;
+      const p = state.posts.find(function (x) { return String(x.id) === String(postId); });
+      const c = p && p.comments ? p.comments.find(function (x) { return String(x.id) === String(commentId); }) : null;
       if (c) {
         c.replies = c.replies || [];
         c.replies.push({ authorName: state.villagerName || 'গ্রামবাসী', body: body });
@@ -1258,7 +1506,7 @@
     }
 
     function openNoticeDetail(id) {
-      const n = state.notices.find(function (x) { return x.id === id; });
+      const n = state.notices.find(function (x) { return String(x.id) === String(id); });
       if (!n) return;
       openModal(`
         <div class="space-y-3">
@@ -1277,7 +1525,7 @@
     function openNoticeModal(id, forceEntityId) {
       if (id === undefined) id = null;
       if (forceEntityId === undefined) forceEntityId = null;
-      const n = id ? state.notices.find(function (x) { return x.id === id; }) : null;
+      const n = id ? state.notices.find(function (x) { return String(x.id) === String(id); }) : null;
       const eid = forceEntityId || (n ? n.entityId : (state.currentUser ? state.currentUser.entityId : null));
       openModal(`
         <h3 class="font-bold text-lg mb-3">${n ? 'নোটিশ এডিট করুন' : 'নতুন নোটিশ প্রকাশ'}</h3>
@@ -1293,27 +1541,46 @@
       `);
     }
 
-    function saveNotice(id, eid) {
+    async function saveNotice(id, eid) {
       const title = document.getElementById('nTitle').value.trim();
       const body = document.getElementById('nBody').value.trim();
       const isUrgent = document.getElementById('nUrgent').checked;
       if (!title || !body) return showToast('শিরোনাম ও বিবরণ লিখুন');
       const u = state.currentUser;
+      const org = eid ? state.organizations.find(function (x) { return x.id === eid; }) : null;
+      const authorName = org ? org.name : (u ? u.displayName : 'অ্যাডমিন');
+
       if (id) {
-        const n = state.notices.find(function (x) { return x.id === id; });
+        const n = state.notices.find(function (x) { return String(x.id) === String(id); });
         if (n) { n.title = title; n.body = body; n.isUrgent = isUrgent; }
+        if (sb && !String(id).startsWith('n_')) {
+          try { await sb.from('notices').update({ title: title, body: body, is_urgent: isUrgent }).eq('id', id); } catch (e) {}
+        }
       } else {
-        const org = eid ? state.organizations.find(function (x) { return x.id === eid; }) : null;
-        state.notices.unshift({
+        const newN = {
           id: 'n_' + Date.now(),
           title: title,
           body: body,
-          authorName: org ? org.name : (u ? u.displayName : 'অ্যাডমিন'),
+          authorName: authorName,
           authorRole: u ? u.role : 'org',
           entityId: eid || null,
           isUrgent: isUrgent,
           createdAt: 'এইমাত্র'
-        });
+        };
+        state.notices.unshift(newN);
+        if (sb) {
+          try {
+            const { data } = await sb.from('notices').insert([{
+              title: title,
+              body: body,
+              author_name: authorName,
+              author_role: u ? u.role : 'org',
+              entity_id: eid || null,
+              is_urgent: isUrgent
+            }]).select().single();
+            if (data && data.id) newN.id = String(data.id);
+          } catch (e) {}
+        }
       }
       saveState();
       closeModal();
@@ -1321,16 +1588,19 @@
       showToast('নোটিশ সংরক্ষিত হয়েছে');
     }
 
-    function deleteNotice(id) {
-      confirmAction('নোটিশটি ডিলিট করতে চান?', function () {
-        state.notices = state.notices.filter(function (x) { return x.id !== id; });
+    async function deleteNotice(id) {
+      confirmAction('নোটিশটি ডিলিট করতে চান?', async function () {
+        state.notices = state.notices.filter(function (x) { return String(x.id) !== String(id); });
+        if (sb && !String(id).startsWith('n_')) {
+          try { await sb.from('notices').delete().eq('id', id); } catch (e) {}
+        }
         saveState();
         render();
         showToast('নোটিশ ডিলিট হয়েছে');
       });
     }
 
-    // --- Organizations (Logo-Matched Premium iOS Cards) ---
+    // --- Organizations ---
     function renderOrgs() {
       const cats = ['সকল', 'রক্তদান গ্রুপ', 'সামাজিক সংগঠন', 'শিক্ষা প্রতিষ্ঠান', 'ধর্মীয় প্রতিষ্ঠান'];
       const filtered = state.organizations.filter(function (o) {
@@ -1498,7 +1768,7 @@
       `;
     }
 
-    // --- Shops (Logo-Matched Premium iOS Cards) ---
+    // --- Shops ---
     function renderShops() {
       const cats = ['সকল', 'কম্পিউটার দোকান', 'মুদি দোকান', 'হোটেল', 'চায়ের দোকান', 'মুরগির দোকান', 'সেলুন দোকান'];
       const filtered = state.shops.filter(function (s) {
@@ -1627,7 +1897,7 @@
       `;
     }
 
-    // --- Super Admin Only CRUD Modals ---
+    // --- Super Admin & Entity CRUD Modals ---
     function openAddOrgModal() {
       if (!isSuperAdmin()) return showToast('শুধুমাত্র সুপার অ্যাডমিন এটি করতে পারবেন');
       openModal(`
@@ -1787,7 +2057,6 @@
       });
     }
 
-    // --- Internal CRUD Modals ---
     function openProductModal(shopId, prodId) {
       if (prodId === undefined) prodId = null;
       if (!canManageEntity(shopId)) return showToast('আপনার এই দোকানের অনুমতি নেই');
@@ -2091,7 +2360,7 @@
     }
 
     // =========================================================================
-    // 6. Financial Entry & Custom Report Generator (With Entity Logo)
+    // 7. Financial Entry & Custom Report Generator (With Entity Logo)
     // =========================================================================
     function getAllEntities() {
       return state.organizations.map(function (o) { return Object.assign({}, o, { entityType: 'org' }); })
@@ -2171,7 +2440,7 @@
             note: note
           }]);
         } catch (err) {
-          console.warn('Supabase finance insert fallback to localStorage:', err);
+          console.warn('Supabase finance insert fallback:', err);
         }
       }
 
@@ -2256,20 +2525,14 @@
       let periodLabel = 'সর্বমোট (সকল সময়)';
 
       if (period === 'daily') {
-        startDate = todayStr;
-        endDate = todayStr;
-        periodLabel = 'দৈনিক (' + todayStr + ')';
+        startDate = todayStr; endDate = todayStr; periodLabel = 'দৈনিক (' + todayStr + ')';
       } else if (period === 'weekly') {
-        const d = new Date(now);
-        d.setDate(d.getDate() - 7);
-        startDate = d.toISOString().slice(0, 10);
-        endDate = todayStr;
+        const d = new Date(now); d.setDate(d.getDate() - 7);
+        startDate = d.toISOString().slice(0, 10); endDate = todayStr;
         periodLabel = 'সাপ্তাহিক (' + startDate + ' থেকে ' + endDate + ')';
       } else if (period === 'monthly') {
-        const d = new Date(now);
-        d.setDate(d.getDate() - 30);
-        startDate = d.toISOString().slice(0, 10);
-        endDate = todayStr;
+        const d = new Date(now); d.setDate(d.getDate() - 30);
+        startDate = d.toISOString().slice(0, 10); endDate = todayStr;
         periodLabel = 'মাসিক (' + startDate + ' থেকে ' + endDate + ')';
       } else if (period === 'custom') {
         startDate = document.getElementById('repStart').value || '1970-01-01';
@@ -2309,7 +2572,7 @@
               ${logoHtml}
               <div>
                 <h1 style="margin:0;font-size:20px;color:${theme};">${escapeHtml(title)}</h1>
-                <p style="margin:2px 0;font-size:12px;color:#555;">${escapeHtml(subtitle)} • সময়কাল: ${escapeHtml(periodLabel)}</p>
+                <p style="margin:2px 0;font-size:12px;color:#555;">${escapeHtml(subtitle)} • সময়কাল: ${escapeHtml(periodLabel)}</p>
               </div>
             </div>
             <div style="text-align:right;font-size:11px;color:#666;">
@@ -2353,7 +2616,7 @@
                     <td style="padding:7px;border:1px solid #ddd;text-align:right;font-weight:bold;">৳${r.amount}</td>
                   </tr>
                 `;
-              }).join('') || '<tr><td colspan="5" style="padding:12px;text-align:center;color:#777;">এই সময়ের মধ্যে কোনো হিসাব পাওয়া যায়নি।</td></tr>'}
+              }).join('') || '<tr><td colspan="5" style="padding:12px;text-align:center;color:#777;">এই সময়ের মধ্যে কোনো হিসাব পাওয়া যায়নি।</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -2410,17 +2673,30 @@
       `;
     }
 
-    function sendChat() {
+    async function sendChat() {
       const inp = document.getElementById('chatInput');
       const textBody = inp ? inp.value.trim() : '';
       if (!textBody) return;
-      state.messages.push({
+      const senderName = state.currentUser ? state.currentUser.displayName : (state.villagerName || 'গ্রামবাসী');
+      const newMsg = {
         id: 'm_' + Date.now(),
         threadId: currentChatThread,
-        senderName: state.currentUser ? state.currentUser.displayName : (state.villagerName || 'গ্রামবাসী'),
+        senderName: senderName,
         textBody: textBody,
         createdAt: 'এইমাত্র'
-      });
+      };
+      state.messages.push(newMsg);
+      if (sb) {
+        try {
+          await sb.from('messages').insert([{
+            thread_id: currentChatThread,
+            sender_name: senderName,
+            text_body: textBody
+          }]);
+        } catch (err) {
+          console.warn('Supabase message insert fallback:', err);
+        }
+      }
       inp.value = '';
       saveState();
       render();
@@ -2635,8 +2911,9 @@
     // Boot Application
     applyTheme();
     render();
-    syncFromSupabase();
+    syncFromSupabase(true);
     startRealtimeSync();
+    startPollingFallback();
   </script>
 </body>
 </html>
